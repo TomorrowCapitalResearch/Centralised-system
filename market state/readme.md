@@ -1,3 +1,12 @@
+
+The mass/flow data plays the role of the conservation laws.
+The Kramers–Moyal drift field is your parameterisation.
+The diffusion term stands in for everything unresolved.
+The memory term is why velocity, or recent history, belongs in the state.
+The Monte Carlo paths are your ensemble.
+
+
+
 Market states
 Time state
 asset longevity(how many days has the asset been public for?)
