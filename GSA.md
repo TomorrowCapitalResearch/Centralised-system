@@ -1,10 +1,3 @@
-
-
-
-
-*Speaker: Lorenzo Lucchese*
-UCL does do the projects intended
-
 UHFT, Stat arb, relative value arb fair value, 
 
 how are fees considered, is it market order related or 0% interpreted.
@@ -37,5 +30,3 @@ market fragmentation, there are actually different venues, where price discrepan
 lead-lag, price discrep isnt a thing.
 
 orderflow is everything, impact model
-
-careers.campus@gsacapital.com
