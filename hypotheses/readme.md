@@ -114,3 +114,48 @@ DEPTH: {{fast scan, standard, exhaustive}}
 
 PHASE 1, PLAN
 break the topic into four to eight strands that do not overlap and together cover the whole question.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Distinguish price, displayed size, spread, depth, and the venue timestamp.
+
+Compare the reference price with the actual fills, including any consumption of multiple price levels.
+
+Track whether it rests, becomes marketable, partially fills, or expires. Being at the best price and being first in queue are different conditions.
+
+Measure when the original order stops being executable and whether queue position changes.
+
+Match every fill with its position change, cash flow, fee, and subsequent mark.
+
+Historical replay tests repeatable hypotheses. A demo or paper account tests order interfaces and state transitions. Each uses a different approximation to live fills.
+
+
+
+
+
+
+
+
+
+
+
