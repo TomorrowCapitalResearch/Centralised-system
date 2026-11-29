@@ -880,3 +880,438 @@ All 19 files were opened. The largest could not be read end to end, so the last 
 **Still not read beyond headings.** EVERYTHING.txt holds about 887,000 words, roughly 409,000 once repeated copies are removed. After the second pass on 29 November, what remains is: Parts II to V of the collected framework (the geometric framework, the market model, the five conjectures and aggregation theory in full, about 56,000 words, whose core the aggregation papers above already cover); sections 1–3 and 5–10 of the Quant Research Compendium; sections 1–6, 8 and 16 of the platform master; the model-by-model parts of the screenshot notes; the long version of the research-workflow file; most of the Connectome register's 120 families; and the reference registers. Papers 7 and 8 were skimmed. The business plan and the PDFs were not re-read.
 
 **One outside source.** FCA, [Market Watch 67](https://www.fca.org.uk/publications/newsletters/market-watch-67), opened 28 November 2026, for the spoofing note in section 8.
+
+
+
+
+
+Systematic trading research
+
+Mark Brezina  ·  Tomorrow Capital Research  ·  Condensed edition  ·  29 November 2026
+
+When a price falls below its recent range, temporary selling pressure and new information suggest different trades. The price may recover as buyers return, or sellers may keep pushing it lower. The research question is which explanation predicts the next executable price, at what horizon, and whether the move pays for the trade.
+
+The notes give their clearest answer on market regimes. The November BTC and ETH study found enough variation across states to justify measuring risk and execution conditions. Its tests gave little support for using those states to choose a profitable strategy. The immediate research priority is to replay a small set of rules against credible alternatives, using the same capital, information and fill assumptions.
+
+Findings that shape the next tests
+
+Research record
+
+Finding and implication
+
+Legacy strategy notebook
+
+Several price-band fades had positive reported Sharpe ratios, while the 1.5σ, 2σ and 3σ return-band fades had negative ratios. Test both continuation and reversal on the same events.
+
+Regime and inventory studies
+
+A jump-state portfolio went from a training Sharpe of 2.20 to −0.16 on test. Reducing exposure can reduce drawdown by itself. Give the unconditional strategy the same average exposure when evaluating a gate.
+
+Connectome prediction challenge
+
+Fine-tuning the stronger model on officially scored rows produced a small gain on a previously used evaluation set. A separate order-book decoder found stable numerical relationships, but their physical interpretation remains open.
+
+Competition simulators
+
+Conversion fees, component limits and the timing of fills explained which apparent price gaps could be traded. These cases supply worked tests for a replay engine.
+
+Guide to the research
+
+ Price and volume hypotheses
+
+ Derivatives and physical markets
+
+ Market states and volatility
+
+ Trading competition cases
+
+ Order books and execution
+
+ Connectome results
+
+ Forecasting and control
+
+ Five research conjectures
+
+ Portfolio risk and infrastructure
+
+ Research sequence and sources
+
+Evidence comes from the supplied text. Historical strategy figures, participant reports, literature results and proposed experiments retain their original status. The five conjectures remain open in their full formulations.
+
+Trading hypotheses from prices and volume
+
+The strategy catalogue groups ideas by the source of a possible return. Trend and momentum rely on persistence. A range fade or hedged spread relies on convergence. Carry pays for holding an exposure through time. Liquidity provision earns a spread while carrying inventory. News, positioning and forced flows can reprice an asset. “Swing” describes a holding period, and an indicator such as RSI specifies an observation. Each still needs a mechanism and an exit rule.
+
+What the original notebook found
+
+Rule family
+
+Reported historical Sharpe
+
+What to reconstruct
+
+Mean return and sign counts
+
+Original 0.29. Tuned variants 3.32 and 3.21. Sign counter 2.90.
+
+Rebuild the trailing average, identify whether the 0.96 autocorrelation exit used prices or returns, and apply costs to the notional traded on each fill.
+
+Moving average reversals
+
+5/15/30 variant 1.64. 5/20/40 variant 0.88.
+
+The first buys a bounce above the 5-bar average while the 5-, 15- and 30-bar averages are stacked downward. The two variants favoured different sample lengths.
+
+Sigma bands and turning points
+
+At 2.5σ, price fade 0.85. At 2σ, return fade −2.03. Min/max V2 1.80. Zero-tangent V1 2.21.
+
+Score levels and returns on their own definitions. A flattening slope or local extremum becomes actionable only when past data confirm it.
+
+The notebook describes 26 rule variants. Dates, cost treatment, leverage and annualisation are incompletely specified across the older tables. The filtered Markov row reports a three-year return below −100%. Reconstruct its cash and holdings before interpreting the number. Other candidates in the notebooks use session VWAP, on-balance volume, Bitcoin’s market-to-realised-value ratio and higher-timeframe trend filters.
+
+Three experiments with a credible alternative
+
+Low-volume drops. Identify declines of 0.3%, 0.5% and 1% over 1, 5, 10, 15 or 30 minutes. Rank volume against its trailing distribution. Match low- and higher-volume events on drop size, volatility, liquidity and hour. Measure forward returns over 1–60 minutes, then replay the tradable entries and exits with fees and missed fills.
+
+Spread reversion. Fit a hedge ratio on past log prices or estimate factor residuals. Test residual stability and the time it takes a deviation to halve. Compare a rolling z-score with a past-only singular spectrum reconstruction. Price both legs, including hedge delay, borrow and timeouts.
+
+Breakouts and event time. Compare continuation and reversal at the same confirmed range break. A directional-change clock records a turn only after price retreats a set distance from its running extreme. Compare overshoots, waiting times and forward returns with clock-time rules. Use session-matched controls for US-open, news and volume effects.
+
+Market states and volatility
+
+A state record describes conditions when an order could be placed. A transition forecast estimates what follows. The 8 November regime study asked whether acting on the state improved the account.
+
+State modules in the design
+
+Inputs and intended use
+
+Data health and liquidity · M0–M1
+
+On each event, check quote age, spread, depth, leader-venue basis, recent flow and order reconciliation. A stale quote or unknown position can block new risk.
+
+Volatility, tails, breadth and breaks · M2–M5
+
+At minute frequency, measure realised variance, jump intensity, BTC shocks, breadth, changes in correlation and variance breaks. Test effects on size, quote distance, simultaneous fills and portfolio tail loss.
+
+Direction, reversion and latent regimes · M6–M8
+
+At completed hourly updates, estimate trend, residual half-life and a small filtered regime model. Record confirmation lag and time since a break. Keep strategy switching experimental.
+
+Calendar and path structure · M9–M10
+
+Hour of week and the US open provide a baseline for volume and volatility. Shallow path signatures are candidate features. Record both observation time and time available.
+
+What happened when states selected trades
+
+Test in the notes
+
+Evidence
+
+Jump-state routing on BTC and ETH
+
+Sharpe was 2.20 in training, −0.26 in validation and −0.16 on test. A bull/neutral filter on the 16/64 trend rule helped in validation but took test Sharpe from +0.17 to −0.08.
+
+Historical Bitstamp wick ladder
+
+Ungated versus bull-only Sharpe was 4.18 versus 2.11 in 2012–16 and 3.43 versus 2.48 in 2017–18. The reported gate reduced full-book Sharpe in both periods.
+
+Wider gate search
+
+Five of 32 gates beat the unfiltered account in both later periods before adjustment for multiple testing. A separate frozen BTC/ETH/SOL plan required 30 training trades per state and variant. All four states stayed off.
+
+Tests for the state engine
+
+Compare exponentially weighted variance, GARCH with Student-t innovations, HAR and rough volatility against the same future realised variance at one hour and one day. Score with QLIKE and log-variance error. Compare break detectors by delay and false alarms, and probabilistic states by Brier score and reliability. A fitted jump-model margin remains a score until calibrated.
+
+Use the unconditional ladder, delayed state labels and block-permuted labels as controls. Count a pivot at confirmation, which the notes put roughly 21–23 hours after the turn for macro pivots. For allocation, test a declared change such as half-size bear-state bids against an equally exposed book on fresh data.
+
+Order books and execution
+
+A maker needs the price conditional on getting filled. A passive bid often fills precisely because sellers have arrived. A model that predicts the next midpoint can therefore forecast well and still leave the maker with a losing position.
+
+From displayed depth to a quote
+
+With best bid b, best ask a, and displayed sizes B and A, the queue-weighted midpoint rises towards the ask when the bid queue is larger. It is a reference price for comparison with the ordinary midpoint or a model fitted to future midpoint transitions.
+
+m
+w
+=
+aB + bA
+B + A
+
+r = f + ℓ − kq
+
+(
+p
+bid
+,
+p
+ask
+) = (r − h, r + h)
+
+Here f is estimated fair value, ℓ is a directional adjustment, q is signed inventory, k is a positive inventory penalty and h is the half-spread. A long position lowers both quotes, favouring sales and discouraging further purchases. Compare a fixed width with volatility-sensitive widths and calibrated Avellaneda–Stoikov or GLFT quotes. Reserve capacity for orders awaiting cancellation as well as resting orders.
+
+What the data can identify. Displayed imbalance is a snapshot. Order-flow imbalance (OFI) also reflects changes to queues and quotes. Signed trades, cancellations and replenishment contain different information. Test whether OFI adds to a strictly future midpoint or fill markout after data and order latency. A queue-depletion model can predict which side empties first while leaving hidden volume on either side unidentified.
+
+How to evaluate a maker. Reconstruct a sequenced book and track queue priority, partial fills, missed fills and forced liquidation. Compare fill rates, markouts at several horizons, realised spread and inventory P&L. For a buy, the markout is the later midpoint less the fill price. Reverse the sign for a sale. A candle touching a bid leaves its queue position and fill quantity unknown. Model the effect of that uncertainty on the result.
+
+Executing a parent order
+
+For a prescribed quantity and deadline, compare immediate execution, a time-weighted schedule, a volume-weighted schedule and a risk-aware scheduler at equal completion. Measure implementation shortfall against the decision price, including the opportunity cost of any unfilled balance. Stress participation, latency, impact decay and completion risk. On a cross-venue trade, the relevant lead is the time still available after the signal arrives locally.
+
+A cost illustration in the notes assumes 9 basis points per taker fill. A 30 bp gross round trip then leaves about 12 bp after two fees, before slippage, spread and impact. When the replay already buys at the ask and sells at the bid, the execution prices already include the spread.
+
+Forecasting and stochastic control
+
+The choice of target can reverse a model ranking. In the illiquid-bond example, copying the last print looked accurate against the next trade. A multivariate filter did better against the simulated latent price. A trading forecast therefore needs a named target, a horizon, an information cutoff and a scoring rule.
+
+Question
+
+First comparison
+
+Evidence to retain
+
+Can returns or spreads be predicted?
+
+Fit autoregression, ARMA or a seasonal model against zero return or price persistence. Test the stability of any equilibrium residual.
+
+Future-return error and residual diagnostics. ADF tests a unit-root null. An MA model filters past innovations, while a chart moving average filters prices.
+
+Is the distribution useful?
+
+Compare an empirical distribution with quantile, density and ensemble forecasts. Train the combiner on out-of-sample member predictions.
+
+Pinball loss for quantiles, CRPS or log score for distributions, and coverage in volatile or illiquid periods. Check the decisions near the trade threshold.
+
+Does the path add information?
+
+Encode time, log price, signed flow and volatility with depth-2 or depth-3 signatures. Compare the same channels as lags and interactions in ridge or tree models.
+
+Held-out accuracy, runtime and economic value. Finite signatures can represent different paths identically. Preserve the level anchor when encoding a yield curve across maturities.
+
+Does a larger model earn its complexity?
+
+Compare linear and tree models with a temporal convolution, GRU or LSTM under the same data, search budget and latency.
+
+Delay tests, ablations and errors on new dates. High R² on price levels needs a persistence benchmark. Fit scaling and feature selection inside each training window.
+
+Learning a trading policy
+
+Start with a finite inventory limit and a small set of quote actions. Backward induction on a simple model and a hand-written inventory skew give a benchmark for a learned policy. The state includes holdings, pending orders, prices and information actually received. Reward is the change in marked equity after fees, with any extra risk penalty recorded separately.
+
+Model-based control needs a simulator that reproduces fills conditional on the chosen action. Off-policy evaluation from historical logs needs examples of the alternative actions. Compare Q-learning or actor–critic policies against the same feasible baseline, including terminal inventory. In a hierarchy, the slower allocator sets budgets and the faster agent places orders. Remove one layer at a time to attribute the result.
+
+Bayesian sampling estimates uncertainty in parameters or latent states. Hawkes models estimate event clustering and response delays. Entropy, graph structure, Wasserstein distance and spectral features are candidates for detecting change. Compare each with a simpler volatility, correlation or persistence measure. The Q-variance study asks whether variance conditional on a period’s return follows a parabola across markets. Its first test is replication across assets and horizons.
+
+Portfolio risk and trading infrastructure
+
+A forecast becomes a position only after the portfolio manager accounts for capital, covariance, liquidity and existing orders. Two profitable signals can draw on the same BTC exposure or hit their bids in the same sell-off. Adding their individual backtest returns misses that shared risk.
+
+Allocation and risk
+
+Portfolio volatility is √(wᵀΣw), where w is the vector of weights and Σ the return covariance matrix. Compare equal capital, capped inverse volatility, shrinkage minimum variance, hierarchical risk parity and Schur allocation on identical signal returns. Assess turnover, concentration, weight stability and out-of-sample expected shortfall. Tail-sensitive or fractional Kelly sizing depends on the quality of the return and loss estimates.
+
+Schur block elimination recovers the unconstrained minimum-variance direction under the requisite matrix and normalisation conditions. Hierarchical approximations, bounds and covariance estimation change the problem. A separate barbell example in the notes gives −0.25 for the proposed barbell and 0 for a single asset under the printed objective. Check the objective before adopting its suggested allocation.
+
+One account across research and execution
+
+System component
+
+Accounting or operational requirement
+
+Data and forecasts
+
+Keep raw events immutable. Store venue, instrument, units, tick and lot sizes, exchange and receipt times, gaps and sequence numbers. Emit a dated forecast with its horizon and uncertainty.
+
+Targets and pretrade risk
+
+Net strategy targets. Check cash, gross and net exposure, correlated positions and possible fills on outstanding orders. A fast check enforces bounds while a slower risk process reprices portfolio scenarios.
+
+Orders and fills
+
+Give each order a stable client ID. Track submission, acknowledgement, partial fills, cancel requests and final state. Reconcile exchange orders, balances and fills on reconnect before increasing exposure.
+
+Ledger and attribution
+
+Reconcile equity to cash plus marked positions in a common currency. Attribute changes to market moves, fills, fees, funding, carry and hedging. Reprice nonlinear stresses and investigate the unexplained residual.
+
+The ADA and TRX bot review found signals on unfinished candles, fixed trade sizes, local position flags that failed on restart and credentials in plain text. Its remedies were closed-bar decisions, venue-rounded quantities, exchange reconciliation and rotation of any exposed keys still in use. Deterministic replay of duplicate, delayed and out-of-order messages tests whether those fixes hold.
+
+The WTECH concept extends this ledger into investor dashboards and institutional valuation, hedging, credit, insurance and management reporting. It remains a proposed product.
+
+Derivatives and physical markets
+
+A price difference becomes a relative-value trade only after identifying the contracts, financing and hedges that connect the two legs. Options, bonds and power contracts show three different ways that connection can fail.
+
+Options and volatility
+
+A European call pays the positive part of spot less strike at expiry. Profit also depends on the premium, financing and trading costs. Vertical spreads shape directional exposure, straddles and strangles carry volatility exposure, and calendars add sensitivity to the term structure. Track delta, gamma, vega and theta through discrete hedging, jumps and margin stress.
+
+For European calls at one expiry, with a deterministic discount factor D, curvature across strikes gives a risk-neutral terminal density wherever the derivatives exist.
+
+q
+T
+(K) =
+1
+D
+∂²C(K,T)
+∂K²
+
+Fit decreasing, convex call prices to synchronised bid and ask quotes before taking the derivative. A risk-neutral 5% quantile prices tail states. Its frequency under actual outcomes needs a separate coverage test. Compare option-implied skew and term structure with historical or GARCH densities at matching expiries. For a variance-premium trade, attribute the hedged return to implied versus realised variance, hedge costs and losses on jumps.
+
+Market
+
+Research question and practical test
+
+Rates and credit
+
+Derive forward rates from discount factors with consistent compounding and accrual. Size curve trades by DV01, the value change for a one-basis-point rate move. Separate carry, rolldown, spread, FX and funding. Quanto CDS adds FX devaluation at default. XVA adds counterparty and funding exposures.
+
+Commodities and positioning
+
+Spot–futures basis reflects financing, storage and convenience yield. Track inventory, delivery location, roll and contract seasonality. Compare carry with momentum. Test whether published positioning predicts continuation or a crowded reversal, accounting for its release lag.
+
+Power and flexible assets
+
+Price shape and volume risk jointly from hourly load, generation and prices. A flat hedge leaves hourly exposure. Battery dispatch is bounded by charge, efficiency and cycle limits. Gas-plant value also depends on fuel, carbon, starts and ramps. Allow for negative power prices.
+
+Macro and cross-asset value
+
+Fit a price or spread to observable factors such as rates, inflation or commodity curves. Use release-time vintages and compare the residual with a simple carry or trend baseline. Aggregate holdings alone cannot identify the policy of an individual fund.
+
+For pricing or calibration, compare Black–Scholes, Black–76, Bachelier or a fitted smile as appropriate to the contract. A rough-volatility or neural pricing surrogate must reproduce prices and sensitivities on unseen parameter regions. Monte Carlo, trees and finite differences offer different accuracy and runtime trade-offs.
+
+Trading competition case studies
+
+IMC Prosperity products make it possible to isolate a mechanism because their conversion rules, order limits or settlement terms are explicit. Preserve the season, product and simulator assumptions with each result. A reused path, a hidden bot or a change to matching can dominate a score.
+
+Case
+
+What the replay needs to capture
+
+Stable and moving anchors
+
+PEARLS and AMETHYSTS used a reference near 10,000 in their respective rounds. For BANANAS, STARFRUIT and KELP, compare a rolling mid, the midpoint of dominant depth and regression. The Kelp/Resin prototypes also changed ATR-based quote widths, inventory penalties and tick rounding.
+
+ORCHIDS conversion
+
+Compare the executable local sale with import cost at the foreign ask, including shipping and tariffs. Reverse the sides for export. Apply conversion timing, local fills and position limits to determine whether the trade can be completed.
+
+GIFT_BASKET replication
+
+One basket contains 4 CHOCOLATE, 6 STRAWBERRIES and 1 ROSES. Price all four legs on executable sides. From flat, a 350-strawberry limit allows 58 fully hedged baskets although the basket limit is 60. A persistent premium can survive when conversion is unavailable.
+
+Coupons and vouchers
+
+COCONUT_COUPON is a call with strike 10,000 in the cited round. Hedge filled units and report option and spot P&L separately. The Velvetfruit study proposed a smooth cross-strike time-value curve. A later competition account put typical IV deviations inside the spread, making the hedge-adjusted executable residual the test that matters.
+
+Standalone making and flow
+
+The Hydrogel sample centred near 10,000 and showed little linkage to Velvetfruit. Test inventory-aware making before a pairs trade. Where rounds revealed counterparties, use identities only from the moment of disclosure and value subsequent fills against a common reference.
+
+Why a holdout matters. In one Prosperity 4 retrospective, 20.2% of 1,225 candidate pairs passed an in-sample ADF screen, versus 2.8% out of sample. A simulation with independent random walks also produced apparent discoveries. This is a reason to archive every pair tried and check repeated price paths before reserving a round for evaluation.
+
+Other competition lessons. A UChicago case combined ETF conversion and fundamental repricing after news. Executable option gaps disappeared inside the spread, and separate position budgets prevented silent order rejections. ADIA’s structural-break challenge rewarded variance-change features at supplied boundaries. An online detector also has to discover the boundary and pay its detection delay. Kaggle, FinRL and Optiver examples add sequence splits, scoring rules, runtime limits and inventory constraints to the simulator specification.
+
+Connectome results on encoded order books
+
+The Connectome register contains 120 hypothesis families covering two encoded instruments, two targets, the scoring mask and model deployment. A family may contain many feature variants, horizons and seeds. Only one comparison was labelled supported. Thirty-nine families were proposed, 20 unresolved, 18 had evidence against the tested version, and 14 were inconclusive. The remainder were descriptive, implemented without a returned result, confounded, oracle-only or awaiting reproduction.
+
+Results that change the next experiment
+
+Comparison
+
+Recorded outcome and interpretation
+
+Is there one physical book ordering?
+
+The same median order appeared across 22 price columns, but only 67.26% of held-out rows for i0 and 67.11% for i1 followed it strictly. A numerical rank leaves the physical side, tick distance and queue position uncertain.
+
+Does lagged volume add information?
+
+Column v17 predicted v14 beyond v14’s own persistence. Held-out incremental R² was about 0.187 for i0 and 0.117 for i1. The 10,000- and 30,000-transition repeats reused the same 30-train/20-held-out sequence split. Actual queue transfer remains unverified.
+
+What predicts the sum of the two targets?
+
+A single numerical gap gave R² of about 0.024–0.030. All prices gave 0.210–0.217, and adding wider state and changes gave 0.241–0.248. These are regressions on the sum. Competition scoring uses the two target predictions separately.
+
+Did calibration improve the submitted model family?
+
+Fine-tuning the base GRU output head on officially scored rows raised the ensemble’s pooled weighted Pearson score from 0.645729 to 0.646531 on 300 previously used sequences. The reported interval for the +0.000802 change was +0.000455 to +0.001130, conditional on fitted seeds.
+
+Did more complex rules help?
+
+Changing regime context scored 0.623985 against 0.627127 for constant context. Hard event-based holds, fixed smoothing and small i1 residual additions failed to improve their comparisons. The 5,000-sequence run changed the training recipe, so it did not isolate the effect of more data.
+
+What would resolve the open questions
+
+Recover the stronger base model’s configuration. Match inputs, optimiser, sequence exposure, masks, seeds and inference budget. Average member predictions first and recompute the official score on the same eligible rows. Then change one feature or architecture at a time. The latest 16-sequence research check had previous target exposure, so a fresh sequence set is needed to estimate generalisation.
+
+The decoder, the forecasting competition and an executable trading strategy have different outcomes. A reproducible column dependency can guide feature design while leaving the trading interpretation and net P&L open.
+
+Five conjectures for systematic trading
+
+The five conjectures link a change in one portfolio to the allocation of capital across a firm. Each has a restricted version that can be tested or solved, and an additional condition that makes the full question difficult.
+
+C1  Reallocate after a model change
+
+When a new model replaces an old one, start at the realised price, inventory and pending orders. The proposed transition blends the old and new target paths with a weight between zero and one. Compare immediate switching, a linear ramp, waiting and a rolling cost-aware transition under the same shocks. Measure turnover, interim risk and unfinished quantity at the deadline, including a second regime change before completion.
+
+C2  Estimate a central price and joint future paths
+
+For four or more interacting instruments, blend a book-and-flow estimate with a historical or structural estimate. Allow its weight to vary by asset and time. Specify a future midpoint, an executable quote or a latent value with an observation model. Compare both components and the blend against persistence. For multiple linked assets, assess simultaneous path coverage over at least five steps, interval width and the effect of the trader’s own orders.
+
+C3  Minimise execution cost and information leakage
+
+Split a required parent order over time, size and eligible routes. Model impact, fees, risk while waiting and the cost of missed completion. Give information leakage a measurable meaning, such as an observer’s improvement in predicting the order’s sign or size against background flow. Compare with fixed schedules at matched completion and report the trade-off between shortfall and detectability. The notes credit Lorenzo M. Zorzi Chiarioni with an earlier response whose assumptions still need identifying.
+
+C4  Optimal policies in an interacting market
+
+Also called Conjecture X, this question starts with a finite-horizon, fully observed decision process. Backward induction gives a benchmark policy. Add continuous state, regime jumps, partial observations and interactions between agents in steps. State the information available, admissible controls and reward assumptions at each step. Existence of a single-agent feedback policy, convergence of a numerical method and existence of a multi-agent equilibrium are distinct results to establish. The mean-field version couples a value equation to the changing distribution of agents.
+
+C5  The Final Problem
+
+Strategy, hedge, risk and execution desks share capital, liquidity and exposures. In a first model, each desk has a concave objective and consumes some of the common budget. Under convex feasibility and suitable duality conditions, shared shadow prices can coordinate local choices. Compare their combined allocation with a central solution. Then introduce shared covariance, netted trading, private information and price feedback to find where the alignment breaks.
+
+Research sequence and source guide
+
+Start with tests the available data can settle. Minute bars can show whether a drop tends to reverse. Estimating the chance a resting bid fills requires time-ordered quotes, trades and a queue model.
+
+Stage
+
+Deliverable and decision
+
+1  Establish a trustworthy replay
+
+Define instruments, event and availability times, fees, order limits and fill rules. Reconcile a hand-calculated round trip and a partial fill. Alter future data and verify that earlier features and decisions stay identical.
+
+2  Test the underlying signal
+
+Predeclare the horizon and rejection criterion. Use common chronological splits across assets, purge overlapping outcome windows and fit all transformations on training data. Compare against cash or persistence, sign-flipped and exposure-matched random entries, and delayed execution.
+
+3  Add risk and execution
+
+Hold the signal fixed when testing state gates, position sizing or execution schedules. Report net bp per trade, turnover, fill rate, markouts, portfolio Sharpe, drawdown, expected shortfall and the capital actually exposed. Bootstrap time blocks with all assets together.
+
+4  Confirm and operate
+
+Freeze code, data versions, parameters and costs. Record every trial and account for multiple comparisons. Use an untouched period, then forward shadow or paper operation to check timing, order handling and reconciliation.
+
+Where to find the original experiments
+
+E01–E12 cover return and volatility baselines, trend, residual reversion, low-volume drops, regime gates, OFI, microprice, signatures, allocation, execution and reinforcement learning.
+
+E13–E26 add distributional forecasts, fill-conditioned returns, delayed Hawkes models, tick mechanics, order-book conservation, Schur allocation, core signatures, curve prediction, pricing surrogates, predictability as a state, recent versus remote memory, target choice, changing opportunity sets and optimisation robustness.
+
+Other registers. P0–P3 organise platform integrity, intraday ideas, risk and longer-horizon mathematics. SYS-01–08 cover options densities, surface states, moving averages, neural activations, P&L reconciliation, order recovery, two-speed risk and framework comparisons. Connectome H001–H120 records outcomes for each encoded-data question. The index to Kakushadze and Serur’s 151 Trading Strategies groups 174 entries across 18 categories.
+
+Further leads. The notes use Qlib, vectorbt, LEAN, NautilusTrader and hftbacktest for different research and replay tasks. Mathematical extensions include rough differential equations, stochastic PDEs, optimal transport and action principles. Cosmology analogies, grant and firm lists, and historical regulatory links are background leads in the original source.
+
+Sources named in the notes
+
+Original research notes   ·   Order book events   ·   Optimal execution
+Rough volatility   ·   Option-implied state prices   ·   Schur allocation
+
+Mark Brezina  / 
