@@ -1315,3 +1315,946 @@ Original research notes   ·   Order book events   ·   Optimal execution
 Rough volatility   ·   Option-implied state prices   ·   Schur allocation
 
 Mark Brezina  / 
+
+
+
+
+# Tomorrow Capital — Research Notes, Compressed
+
+Nov 29, 2026 · @Mark
+
+## Summary
+
+Across about 250 tested hypotheses, the notes show crypto **risk** is forecastable (volatility, volume, shocks, contagion) but **direction** mostly is not after 9 bp taker fees. The firm's edge should come from liquidity provision and risk-aware execution, not price prediction.
+
+The notes compress to one thesis, already written in your "fundamental idea" page: *edge = expected exit price given future counterparties − entry price − own impact − costs*. You profit from three kinds of counterparty error (information, behaviour, constraint), and from three activities: holding through market inevitabilities, correcting inefficiencies, and matching (making markets).
+
+| Status | What it covers |
+| --- | --- |
+| Holds (robust, multi-asset) | Volume–volatility link, volume long memory (d ≈ 0.5), volatility persistence, shock clustering (Omori law, p ≈ 0.67), crash contagion, US-open volume spike, older coins calmer, low-volume jumps give back more, high-volume price areas revisited |
+| Real but below costs | BTC→alt catch-up (≈1–2.6 bp), index lead–lag (+6.4 → +2.0 bp), flow-vs-price disagreement (<0.3 bp), futures→spot lead (0.2–0.3 bp per step) |
+| Rejected as tested | 2–3σ own-price fades, thin-volume drop reversal, cascading extrema phases, daily trend off-crypto 2013–20, cross-sectional momentum, regime gates, US-open direction (≈52%), return seasonality, POC magnet, breakout volume |
+| Only live candidate | Passive 12σ wick ladder (Sharpe 1.71 reported, 2026 YTD +2.2% base / −11.0% at 20 bp trade-through), pending a funded, marked replay |
+
+**What to build next:** a single ledger-driven engine where sleeves emit target exposures, a portfolio layer nets them once, and one maker quoter executes. Then promote sleeves one at a time through gates (defined → correct → reproduced → validated → shadowed → live).
+
+## 1. Data & features
+
+The biggest data gap is that you run on OHLCV, but your only surviving edges need trades and order books. Start recording Revolut X and leader-venue (Binance) books and trades now, because they take weeks to build up.
+
+**What you have or planned**
+
+- Binance 1-minute OHLCV (26 assets, 2021–26) plus taker-buy volume; Bitstamp BTC 2012–18; FX, index, commodity and bond CFDs 2005–20 (Oanda mid prices, tick volume).
+- Derivatives: funding, open interest (5-minute history), basis snapshots. Macro: FRED with vintages, ECB FX, a gold proxy.
+- Planned but not collected: news and social feeds (CoinDesk, Whale Alert, key accounts), Discord ingestion, on-chain data (MVRV), long/short ratios.
+- Your 37-feature OHLC table: O/H/L/C/V diffs, ranges (H−L, H−C, C−L, C−O), their changes and volatilities, and 3/5/7/10-step sign indicators.
+
+**Rules the notes settled**
+
+- Every value carries `observation_time` and `available_at`. Only use it when `available_at <= t`.
+- Difference daily or slow releases on their own updates, then carry them forward. Never difference a forward-filled minute series.
+- Gaps stay gaps. Never replace NaN with zero.
+- Use completed higher-timeframe bars only. Express lookbacks as durations, not bar counts.
+- Keep quote notional, base volume and trade count separate. USD, USDT and GBP books are different exposures.
+- Universe must be point-in-time: listings, delistings, dead coins (LUNA, FTT). Today's survivors flatter every tail estimate.
+- Thin coins (AURORA 36% zero-volume minutes, CRO 30%) create stale-price "lead–lag". Filter them out or flag them.
+
+**Features worth keeping, by evidence**
+
+| Feature family | Use |
+| --- | --- |
+| Seasonal-adjusted relative volume, volume spell age, recent shock count | Risk and shock forecasting (strong) |
+| Range expansion, volume ramp, acceleration, path efficiency, bar-to-bar gaps (last 5–15 min) | Shock and trend precursors (strong) |
+| Seasonal (hour-of-week) σ, bipower variation, EWMA/HAR realised variance | Correct volatility units |
+| BTC/ETH beta residual, cross-coin shock counts, breadth | Cross-asset risk and relative value |
+| Book imbalance, depth pulling, taker imbalance (seconds) | Quote skew for a maker (one day tested) |
+| Volume-at-price nodes (1-day and 30-day profiles) | Level magnets, small effect |
+
+**Add**
+
+- A quote and trade recorder with exchange time, receive time and sequence numbers, for Revolut X plus Binance and Coinbase.
+- Point-in-time instrument metadata: tick size, lot size, fee tier, eligibility.
+- Gold or index data, to settle the open "is gold the exception" question and run the US-open tests on indices.
+- Liquidation feeds and ETF flow data as forced-flow features, which fit your constraint-error thesis.
+
+## 2. Market dynamics
+
+The pattern across all ten sub-topics: crypto has strong structure in *how big* and *when* moves happen, and almost none in *which way* they go. Sizes below are before costs unless stated. 0.05σ on an hourly BTC bar is about 2–3 bp, far under a 9 bp taker fee.
+
+### 2.1 Time: sessions, days, event clock vs time clock
+
+- **Holds:** volume peaks at the US open (1.57–1.85× other hours, follows the NY clock through DST, 1.31× on trading days vs 1.09× on NYSE holidays). Hour-of-day volume swing 2×, weekday 1.6× (peak Monday, trough Saturday). Weekend volume is 0.52× and absolute returns 0.71×. Big moves are rarer on weekends even after adjusting for volatility.
+- **Fails:** US-open direction (47.7–48.7% hit rate), gap-down sessions, day-of-month and expiry-day volume, signed return seasonality (none clears 18 bp out of sample).
+- **Clocks:** dollar bars cut excess kurtosis from 37.9 to 20.9 but add only 0.5% to volatility forecasts. Scaling is clean (H ≈ 0.48) with no multifractality. Price variance scales with dollar-bar size^0.96.
+- **Asset age:** doubling a coin's age goes with about 15% lower volatility across coins. That survives a liquidity control, but within a single coin over time it isn't established.
+
+### 2.2 Volume
+
+- Volume is roughly lognormal in the centre but its tails are off, and the fit worsens for daily and weekly sums.
+- It reverts to a *moving* local centre (half the deviation is gone in about 6 h) with long memory around it (d ≈ 0.52). Spikes persist and don't overshoot below normal: undershoots happen in 1% of cases vs 33% under a short-memory null.
+- High-volume spells can be forecast: onset Brier skill is 4.8% and end skill 14.1%. The longer a spell has lasted, the longer it lasts.
+- Dollar volume falls about 14% a year and coin volume about 23% a year. Volatility falls with it (elasticity 0.68).
+- Volume adds nothing over HAR for forecasting realised volatility. Low-volume periods are, if anything, slightly up days.
+
+### 2.3 Intrabar range (H−L, H−C, C−L)
+
+- Volatility persists. After a quiet contraction the next 6 h volatility ratio is 0.48 (vs 0.90 for controls). After an expansion it is 1.50 (vs 0.88). "Squeeze then expansion" failed in 23 of 24 cells.
+- Ranges large relative to close-to-close moves, long wicks (at a fixed burst size) and bar-to-bar gaps each precede shocks by about +1 pp.
+- Closes pressed to the high lead to a slight *reversal* over 5 bars. H, L and C moving together leans to reversal, not trend.
+- Untested: whether highs or lows are the more volatile series (VO-01), and the asymmetric-excursion test (VOL-02).
+
+### 2.4 Drift
+
+- Hourly momentum is small but consistent: 0.027σ per σ of the past 12 h, positive at every lookback. A CUSUM alarm adds +0.05–0.10σ. Breakouts of 1–7 day ranges show no continuation.
+- Runs of closes *reverse* (TR-01). After a long trend the next quarter-window goes against it 7–8 pp more often.
+- BTC 2012–16 rewarded staying with strength near highs (+36 to +150 bp over 24 h). Daily trend lost on FX, indices, commodities and bonds in 2013–20.
+
+### 2.5 Jumps
+
+- Shocks behave like earthquakes. Aftershocks decay as lag^−0.67 on every coin and are back to normal in about 2 h. Bigger shocks have more aftershocks. Foreshocks appear in the last 5 minutes.
+- After 2+ shocks in 5 minutes, a main shock follows within the hour 27.9% of the time vs 8.5% otherwise (+15.7 pp at equal volatility).
+- Low-volume jumps give back more at the same jump size (odds ratio 1.42). The 93% low-volume drop recovery mostly matches a random-walk null, so it isn't tradable as is.
+- Big moves arrive about every 17 days, memoryless in elapsed time. A volume surge raises the odds 2.5×, but out-of-sample AUC is only 0.60.
+
+### 2.6 Memory and mean reversion
+
+- **The moving-equilibrium trap:** a residual to an EMA reverts even for a martingale, because the reference catches up. Always split Δx = Δz + Δm and judge on executable price change.
+- Own-price 2–3σ fades lost everywhere, but the same rules made money on price levels and lost on returns: *level reversion with return continuation*.
+- A close 2 sd under its average is followed by up bars 9–12 pp more often than down bars, with an unchanged mean return. Small target, no tight stop.
+- Your relative-value gap to β×BTC mostly doesn't close (9 closing, 6 widening, 759 inconclusive). It closes over 1 h only on LTC, NEAR, XRP and DOGE.
+
+### 2.7 Volatility
+
+- The one robust forecasting capability so far. Path and volume features lift 6 h BTC variance R² from 0.164 to 0.254 with signatures. Volatility models transfer to unseen coins (R² 0.616 leave-one-asset-out).
+- Corrected σ matters for measurement: k·σ cuts find 4–7× more "3σ" drops than the true tail, and seasonal σ spreads events evenly across hours. It adds no directional edge.
+
+### 2.8 Seasonality
+
+Volume and absolute-return seasonality are real (2.1). Signed-return seasonality is not. Use seasonality to scale quote distance and size, never to pick direction.
+
+### 2.9 Crowding, psychology, contagion
+
+- Coins tie to BTC more in crashes than in rallies (47–58% vs 35–47% tail overlap). A BTC crash brings others down in the same hour 31–50% of the time vs about 1% normally. Broad crashes repeat (+9.5 pp within 6 h).
+- Heavy BTC taker buying over 15–60 min is followed by *lower* alt returns (19 of 19 coins at 60 min). Short-horizon flow mean-reverts past one minute.
+- Funding extremes, long/short ratios, MVRV and news sentiment are proposed but untested. The sign is ambiguous, so test both directions.
+
+### 2.10 Microstructure
+
+- One day of BTC book data: the mid moves toward the heavier side of the book (0.64σ over 1 s), toward the side being pulled (0.41σ), and with taker imbalance (0.17σ). Fast trade arrival precedes jumps.
+- Futures lead spot (slope 0.31 at 250 ms, worth 0.2–0.3 bp per step). The basis half-life is about 3.8 s.
+- Microprice is a better quote centre, not alpha (about 1 bp of notional a day). Same-interval OFI explains price changes (R² 0.50) but doesn't forecast them.
+- Ideas to formalise: queue first-passage u(x,y) = x/(x+y), hidden liquidity (not identifiable from one probability), absorption vs liquidity void.
+
+**Add:** test liquidation-cascade dynamics with the Omori kernel (do forced-flow shocks have faster decay?), the VOL-03 oscillating-volatility tail test, and the book findings on futures and thinner coins where the spread actually moves.
+
+## 3. Signals & targets
+
+Pick targets for what the evidence says is predictable: variance, shock probability, fill probability and post-fill markout. Next-bar sign is the wrong target. Your BTC direction models reached 50.6–51.4% accuracy with negative R².
+
+**Your core forecast model** (from the "fundamental idea" notes):
+
+```latex
+v_{i,t}=a_i+b_i F_t,\quad d_{i,t}=p_{i,t}-v_{i,t},\quad \mathbb E[r_{i,t\to t+h}]=b_i\,\mathbb E[r_F\mid s_t]-\big(1-e^{-\kappa(s_t)h}\big)\,d_{i,t}
+```
+
+It is a sound structure. The data so far say κ is near zero for most coins, so the useful part today is the factor term plus state-dependent risk.
+
+| Target | Why | Score it with |
+| --- | --- | --- |
+| Forward realised variance (1 h, 6 h) | Robust, transfers across coins | QLIKE, log-RV loss vs EWMA/HAR |
+| P(main shock within 15–60 min) | Omori clustering, precursors | Brier, log loss, reliability, lead time |
+| P(fill \| quote distance, state) and post-fill markout at 1 m / 5 m / 1 h / 4 h | Decides maker P&L | Signed markout s(mₜ₊ₕ − p\_f)/p\_f |
+| Volume spell onset and end | Forecastable (4.8% and 14.1% skill) | Brier skill vs hour-of-week baseline |
+| Residual return after BTC/ETH beta | Only reversion idea not yet killed | Alt *price* P&L after the fill, not residual closure |
+| Seconds-ahead mid move from book imbalance | Quote skew | Rank-based slopes, both halves |
+
+**Signal contract.** Each sleeve emits: ID and version, symbol and venue, decision and available-at times, horizon and expiry, target exposure, expected gross return or distribution, uncertainty, expected cost, urgency, reason and data-quality flag. It never claims a fill.
+
+**Correct these habits from the notes**
+
+- R² is not an accuracy percentage, and √MAE is not RMSE.
+- Score direction as ups minus downs, not share of ups. Quiet markets have many unchanged bars.
+- Hit rate and mean return can disagree (PS-13/14/16). Always report both.
+- Use filtered, not smoothed, HMM states. Confirmed pivots arrive late: about 1 h for micro, 3 h for local, 21–23 h for macro.
+- Never centre-smooth (SSA, Fourier, whole-sample detrending) when building a live feature.
+
+**Add:** a shrinkage ensemble of neighbouring parameters (12/48, 16/64, 24/96) instead of picking one, and tanh-squashed, volatility-scaled signals (s = tanh(m/c)) to stop sign flips driving turnover.
+
+## 4. Trading strategies
+
+On a spot venue charging 0 bp maker and 9 bp taker, two families fit: passive liquidity provision and low-turnover trend. Everything else needs a short leg, derivatives, or cheaper taking.
+
+**Every maker entry needs one of four edge sources:** (1) being paid for immediacy in a thin book; (2) a stale or fragmented local price; (3) a forecast strong enough to beat fill selection; (4) patience on a trade you would take anyway, which saves 9 bp plus half the spread.
+
+| ID | Strategy | Mechanism | Status | Next test |
+| --- | --- | --- | --- | --- |
+| LADDER | One bid per coin at close·e^(−max(12σ₁ₘ, 0.004)), maker take-profit at the anchor, 4 h max hold, pull on a 3σ BTC minute | Liquidity into transient wicks | Candidate 1: Sharpe 1.71 / CAGR 22.9% reported. Bitstamp showed about 3/4 of the profit survives a sign-flip, so it is mostly spread capture | Funded, marked replay with cash reserved at submission and fills at the limit |
+| LEADER | Quote Revolut X off converted Binance/Coinbase mid plus causal basis, with inventory skew | Venue fragmentation | Separate experiment | Record quotes first; compare markouts with and without leader info |
+| T1 | Hourly SMA16 > SMA64 and close > SMA64, long or cash; post-only pullback bid at k·σ₁ₕ (k = 0.5 / 1 / 1.5) | Persistence | Lead trend idea. Daily MA56 + efficiency > 0.2 benchmark: Sharpe 0.60 | Taker twin vs maker fills vs missed signals |
+| M1 | Alt residual vs BTC/ETH over 1–4 h, bid at z ≤ −2.5, exit residual zero or 24 h | Idiosyncratic liquidity demand | Untested; the 10-coin version had break-even of only 0.3–3.3 bp | Judge on alt price P&L, frozen-factor control |
+| V1 | Squeeze (ATR24/ATR240 bottom 10%), release close > ceiling with TR > 1.5 ATR, retest bid at ceiling | Volatility clustering | Untested | Share of releases that retest; do retests select failed breakouts? |
+| V2 | After a shock, once σ is 30% off peak, bid the lower quarter of the post-shock range | Volatility decay, Omori | Untested | Event study first |
+| M4 | ≥ 3σ 5-minute drop plus perp OI down plus heavy volume, laddered bids | Forced-flow (constraint error) | Untested | Needs OI history |
+| M2 / M3 | Cross-quote parity (BTC-USD vs BTC-GBP vs FX); stablecoin peg quoting | Structural anchors | Venue-specific | Recorded books |
+| Hierarchy step | Fixed 2% re-entry, 24 h hold | Structure | Sharpe 0.79 / −2.15 / 0.89; low priority | Predeclared retest |
+
+**Rejected as tested (keep in the negative-result register):** 2–3σ and Bollinger fades; RSI/SMA; thin-volume reversal; cascading extrema and ATH phases; ICT sweeps and FVG entries; US-open continuation; BTC→alt taker lag at 9 bp (Sharpe −1.88); maker-entry lead–lag; cross-sectional momentum (CAGR −14.6%); pairs rotation; 20/3 SMA pullback; the "stupid pattern" maker (dies at 0.5 bp offset). Your 26 notebook rules with Sharpes of −2.35 to 3.32 are unvalidated, not proven.
+
+**Combine through one engine.** Each sleeve outputs a target exposure per coin. Net the targets once. Let one maker quoter work toward the net target, with the reservation price leaning toward q\* rather than zero. Sleeves differ only in urgency. Test the combination: ladder + gap scored Sharpe 0.81 / −26.9% DD, worse than the ladder alone.
+
+**Add**
+
+- **Shock-aware quoting.** Widen or withdraw bids for about 2 h after a main shock on the Omori schedule. Tighten when shock counts are low. This turns your strongest finding into a maker rule (N-11, N-12).
+- **Session-scaled ladder.** Scale distance by seasonal σ so 12σ means the same rarity at 03:00 and 14:30 UTC.
+- **Contagion fade.** The highest break-even in the cross-asset board was the 60-minute contagion fade held 24 h (median 13.6 bp). Try it as a resting-order entry.
+- **When derivatives access exists:** funding/basis carry, delta-hedged option VRP, and FX carry plus momentum.
+
+## 5. Risk dynamics
+
+Your dominant risk is one event: every resting bid filling together in a BTC-led selloff, then the market falling further. Twenty coins with similar BTC beta behave like one position in a crash. Shocks also cluster, so the next one is likelier right after the first.
+
+**What the tests say about overlays**
+
+| Overlay | Effect out of sample | Rule |
+| --- | --- | --- |
+| Fixed and trailing stops | Help only where moves persist (31 of 32 intraday-drop cells), neutral on hourly reversion and trend, hurt crypto S1 (Sharpe −2.3 → −5.9) | Use a stop only when the entry has positive autocorrelation (Kaminski & Lo) |
+| Regime gates | None passed (best t = 1.6, mostly from trading less); bull-only gate halved the old ladder's Sharpe | State sets size and permission, not strategy, until a frozen map beats an exposure-matched control |
+| Volatility targeting | Sharpe 0.057 → 0.058 over 310 pairs; raw drawdowns got bigger for levered low-vol books | A risk-evening tool, with caps |
+| Inverse-vol sizing | Halved Donchian drawdown (−9% → −4%), same Sharpe | Keep as default sizing |
+| Book rules (−2% daily stop, 3-loss kill switch) | Never triggered, or no change | Keep as operational safeguards, not alpha |
+| ML risk filter | Sharpe 3.30 in discovery, 0.13 out of sample | Overfit warning |
+
+**Risk hierarchy:** trade (planned loss, gap stress) → inventory (age, deviation from target) → asset and cluster (beta, sector) → portfolio (volatility, drawdown, expected shortfall) → liquidity (time and cost to liquidate) → venue and counterparty → model (calibration, drift) → operational → business runway.
+
+**Required stress scenarios:** joint fill of all bids plus a further tail drop; coin collapse or delisting; stablecoin depeg; spread and depth withdrawal; venue outage while leaders trade; failed cancel or replace; stale basis or FX; restart with unknown orders; withdrawal impairment.
+
+**Tail sizing proposal:** set per-coin caps from a beyond-record loss (truncated-Pareto shadow mean, capped at 100%), not from the worst surviving-coin loss. Cap total resting notional so the joint-fill stress stays inside the loss budget.
+
+**Add**
+
+- **Shock-state risk throttle.** Use the shock count, cross-coin shocks (SE-09) and range acceleration (PR-01, PR-11) as a fast risk state. They predict main shocks far better than last-hour volatility, so they belong in sizing and quote withdrawal.
+- **Crash-correlation covariance.** Estimate a stressed covariance from BTC's worst 5% hours, where tail dependence is 47–58%, and size against that rather than average correlation.
+- **A high-win-rate reversion book is short insurance.** Size it like sold protection, with an explicit tail budget.
+
+## 6. Portfolio management
+
+Start with frozen, transparent budgets and cash as an explicit allocation. A learned allocator comes in only after it beats those budgets out of sample. Every combined book you've tested so far was worse than its best sleeve alone.
+
+**Layers by horizon**, each with its own target inventory, reconciled at portfolio level: microstructure (seconds), short-term (minutes to days), medium-term (days to weeks), strategic (weeks to years).
+
+**Later objective**, once forecasts and costs are calibrated:
+
+```latex
+w_t^*=\arg\max_w\Big[w^\top\hat\alpha_t-\tfrac{\gamma}{2}w^\top\hat\Sigma_t w-C(w,w_{t-1})\Big],\quad \hat\Sigma_t=\sum_k p_k\Sigma_k+\sum_k p_k(\mu_k-\bar\mu)(\mu_k-\bar\mu)^\top
+```
+
+The objective is subject to per-currency cash and reservations, long-only spot, asset, cluster, beta and venue caps, turnover, and a liquidation horizon.
+
+**Rules from the notes**
+
+- Portfolio volatility is √(wᵀΣw), never a weighted sum of volatilities. Estimate Σ from genuine out-of-sample sleeve returns on shared timestamps.
+- Constrain aggregate BTC beta. Several crypto sleeves can share one directional exposure.
+- Sizing baseline: fixed risk or capped notional, then capped inverse-vol. Kelly (∝ μ/σ²) is a comparator only.
+- Shift sleeve budgets slowly toward positive out-of-sample net markouts, shrunk toward equal. A sleeve that drifts from its replay beyond tolerance pauses itself.
+- Refit on a fixed monthly cadence over a 6–12 month window. Never refit mid-drawdown.
+- Multi-horizon trend: tanh-squashed, vol-scaled scores at 5–250 day horizons, equal weights first, with a drawdown governor clip(1 − aD, λ\_min, 1) compared against a fixed budget.
+
+**Comparators to keep:** equal weight, capped inverse-vol, shrinkage covariance, risk parity, hierarchical clustering, and your Schur-complement idea. That last one is conditional covariance after projecting on a block, a diagnostic and not an investable portfolio on its own.
+
+**Add**
+
+- **Capacity curve per sleeve.** Measure net return as size rises (queue share, fill rate, impact). A thin-book ladder may work at £10k and fail at £1m. This sets fund size.
+- **Staggered entries** (PORT-03). Spreading correlated signals in time may cut tail loss at the same average exposure.
+- **Factor attribution of P&L.** Regress sleeve P&L on BTC, ETH and sector factors. The residual is your real alpha.
+
+## 7. Inventory dynamics & mechanics
+
+Inventory is both risk and scarce capacity. An old position can block a better trade, and a resting bid consumes cash before it fills. Judge each sleeve by its incremental value after the capacity it occupies.
+
+**Mechanics to implement**
+
+- Track free and reserved cash per currency, filled and reserved units per asset, all in-flight orders, position age and cost, target exposure and liquidation cost. Keep one account ledger. Sleeve attribution is just a view of it.
+- Worst-case limit check with outstanding buys B and sells S: q + B ≤ L and q − S ≥ −L, checked separately. Never assume both sides fill together.
+- Reserve centrally across strategies (the Frankfurt Hedgehogs and Rat Hunters lesson). UChicago's winner split a 200 limit as 150 directional, 40 arbitrage, 10 buffer.
+- Funding rule: total reserved notional ≤ free cash per quote currency. Bid size = min(per-coin cap, free cash / N), with N chosen by a frozen liquidity rank known before the minute. Twenty 10% bids need 2× equity, so choose which to fund *before* seeing fills.
+
+**Quote centre**
+
+```latex
+p^{res}_t=F_t+\alpha^{exec}_t-\Lambda_t\,(q_t-q^*_t),\qquad \delta^a+\delta^b=\gamma\sigma^2\tau+\tfrac{2}{\gamma}\ln\!\big(1+\tfrac{\gamma}{k}\big)
+```
+
+In Avellaneda–Stoikov, inventory shifts the reservation price, not the total spread. Fit the fill curve A·e^(−kδ) from your own fills rather than assuming it. For OTC-style quoting, the illiquid-goods result m = K + 1/h(m) links markup to fill hazard and inventory value.
+
+**Inventory states and responses:** flat with free cash → fund entries by frozen priority. Below target → add within cash and joint-fill limits. Near target → avoid needless turnover. Above target or aged → cancel adds and reduce with set urgency. Stress or thin depth → shrink quotes. Unknown state → block new risk and reconcile.
+
+**P&L decomposition:** ΔW = q·ΔM (inventory mark) + execution edge vs mid (spread captured) − fees, funding, slippage and impact. Define realised spread and adverse selection once, so they aren't counted twice.
+
+**Add**
+
+- **Inventory opportunity cost** in the quoting objective: a penalty for the future trades a held position blocks, not only its variance.
+- **Inventory age decay.** Escalate exit urgency on a schedule, since time exits are the 9 bp taker leg.
+- **Spot-only reality:** no shorting, so a bear state means *less inventory*, not a short. Write that into the state-to-action map.
+
+## 8. Execution & order management
+
+Fills decide maker profitability. In your pattern-maker test, +144% at zero offset became −93% once price had to trade 1 bp through. A simulated RL maker's Sharpe fell from 31.5 to 3.0 at 2 bp of cost.
+
+**Revolut X cost and API facts** (from your notes, checked 8 Nov 2026; reconfirm for your account)
+
+| Path | Explicit fee | Where it arises |
+| --- | --- | --- |
+| Maker → maker | 0 bp | Ladder take-profit, two-sided quoting |
+| Maker → taker | 9 bp | Time exits, stops |
+| Taker → taker | 18 bp | Momentum and lag trades |
+| 3 taker legs | 27 bp | Triangular loop |
+
+Taker tiers fall with 30-day volume. Limits: 1,000 new orders a day on the main account (sub-accounts exempt), 300 active orders per account, replacements at 10/s and exempt from the daily count. Refreshing 280 orders takes at least 28 s. Re-peg instead of cancel-and-new, and use one sub-account per sleeve. Candles can be midpoint prints when nothing traded, so a touch is not a fill.
+
+**Order lifecycle:** NEW → ACK → PARTIAL / FILLED, plus CANCEL\_PENDING, CANCELED, REJECTED, EXPIRED, UNKNOWN → reconcile. Use idempotent client IDs. Reconcile at startup and every loop. Count in-flight orders against limits. Never reuse cash from a cancel that is only requested.
+
+**Kill switches:** stale price or book, daily loss, limit breach, excess slippage, lost connectivity, unexpected position, high error rate, failed data checks.
+
+**Maker test harness** (one for every candidate):
+
+1. Taker twin: the same signal entered next bar as a taker.
+2. Random-time maker twin, matched on hour, volatility and distance.
+3. Sign-flip null (the test that exposed the Bitstamp ladder as spread capture).
+4. Missed-signal ledger: what the unfilled signals would have earned.
+
+Report fill rate, net bp per fill, markouts at 1 m / 5 m / 1 h / 4 h, stop share and stop slippage, cost crossover, and Sharpe with cash reserved for resting bids. Fill rules: strict trade-through; stop first when a bar hits both; no take-profit on the entry bar.
+
+**Bugs found in your existing code** (fix before trusting results): edgelab assigns cash at fill, not at submission. It books P&L on exit day. It fills resting buys at min(limit, open). paper\_trade.py runs the old 1% / 24 h ladder. The live scripts flip position flags before fill confirmation, replace NaN with 0, poll off the candle close, and hard-code API keys (revoke them).
+
+**Add**
+
+- **Latency budget.** Measure send, ack and fill times. From a desktop about 100–150 ms away, only moves that last longer than that are tradable.
+- **Hybrid execution.** Passive for a fixed window, then cross if the signal still holds. Test it against pure maker and pure taker on the same target.
+- **Leader-aware cancels.** Pull the exposed side when Binance reprices before Revolut X. That uses the real but sub-cost BTC lead as a free defensive filter.
+- **Execution-cost research:** TWAP/VWAP and implementation shortfall for larger sizes later. Square-root impact alone does not favour fine slicing, since n√(Q/n) = √(nQ) grows with n.
+
+## 9. What the categories leave out
+
+Four things your list misses decide whether the firm survives: validation discipline, the build itself, governance and regulation, and business economics.
+
+### 9.1 Validation and research discipline
+
+- One experiment card per change: mechanism, competing explanation, data hashes, split dates, search budget, pass/reject rule set *before* running.
+- Controls on every result: sign-flip null, matched random entry, delay +1/+2/+5 bars, cost crossover, drop the best coin and best week, parameter neighbourhood ("flood fill" for broad stable regions, not peaks).
+- Multiple testing: log every variant. Use Benjamini–Hochberg, deflated Sharpe, White's Reality Check or Hansen SPA (the `arch` package). The cross-asset board alone ran 2,457 tests.
+- 2024–26 is now development data. Fresh evidence needs June 2020+ off-crypto data (untouched), Bitstamp 2012–18 for transportability, and a forward shadow period.
+- Pass bar: q ≤ 0.05 and the same sign in both halves, on most assets, above costs. At least 30 trades per state cell as an eligibility floor, not proof.
+- Keep a negative-result register. Your rejected list is already a real asset.
+
+### 9.2 Build order
+
+One small auditable core, with the same interfaces for replay, shadow and live: data → features → state → sleeves → portfolio → execution → ledger → evaluation → research registry. Your `quantlab/` package layout in the notes is a good skeleton. Required tests: causality (changing future rows leaves the past unchanged), ledger reconciles to equity, restart with open orders, joint 20-coin fills, late fill after timeout.
+
+Promotion gates: G0 defined → G1 accounting correct → G2 reproduced → G3 validated → G4 shadowed → G5 calibrated live at minimum size → G6 investable.
+
+Review cadence: daily reconciliation, weekly fill and drift review, monthly stress and capacity. Never re-optimise during a crisis.
+
+### 9.3 Governance and regulation (UK)
+
+Managing outside money needs FCA fund-manager permissions. Crypto AML registration is separate, and financial promotions rules apply to any investor material. The FCA's page dates the new cryptoasset regime to 25 October 2027. Get UK fund counsel before soliciting capital. Until then, trade own capital, or partner with a hosted manager. Independent risk, valuation and audit need real independent people.
+
+### 9.4 Business economics
+
+- Break-even AUM ≈ annual fixed cost ÷ net management-fee rate. If that exceeds a strategy's measured capacity, redesign before launch.
+- Keep research, shadow and live track records separate. Never splice the best variants together.
+- Side revenue that uses the same stack: Tomorrow Markets (competition platform with an explicit environment contract), Tomorrow Quant Archive (education), and data or analytics modules.
+
+### 9.5 New ideas to add
+
+1. **Shock-aware market maker** as the house strategy. Combine the Omori decay, precursor states (range acceleration, volume ramp, path efficiency, gaps) and cross-coin shocks into a fast state that sets quote width, size and withdrawal. Each input is robust on its own, and makers get paid for exactly this kind of forecastability.
+2. **Volatility-as-a-product.** Your best capability is forecasting variance and shocks. When options or perps access exists, express it directly (straddles, gamma scalping, VRP). Until then, sell it as a risk signal on the analytics side.
+3. **Forced-flow detector.** Liquidations, OI drops, funding extremes and index rebalances are your "constraint errors", the counterparty mistakes most likely to revert. Build the event study before the strategy.
+4. **Venue-fragmentation map.** Record many venues and quote currencies, measure basis persistence and latency-adjusted lead per pair, and quote where you're the slow-but-informed maker.
+5. **Counterparty-competition index.** Your "interest × competition" grid needs proxies: spread, depth, quote update rate, trade count, and how many price levels refresh after a fill. Trade where interest is high and competition is low.
+6. **Funded-replay benchmark library.** Ship the corrected ladder, MA56 trend and cash as frozen baselines that every new idea must beat under the same ledger.
+
+
+
+# Tomorrow Capital Research — Research Digest and Firm Ideas
+
+Nov 29, 2026 · @Mark
+
+## Overview and key takeaways
+
+Your edge is most likely to come from three things: providing liquidity, timing risk and executing well. Your own tests show that volatility, shocks and contagion can be forecast, while price direction mostly can't. One strategy has earned a corrected backtest so far: the passive 12σ wick ladder. Everything else is still a lead, a benchmark or a logged negative result.
+
+This digest compresses the two note files (about 2.4 MB, much of it repeated) into your nine categories. Each section gives the compressed findings first, then **Ideas to add**, which are new suggestions from me that your notes don't contain. IDs such as SE-03, BT-14 or M1 point back to the rows in your research logs.
+
+Evidence labels: **Supported** (passed your own controls), **Mixed** (weak, small or inconsistent), **Rejected** (failed as tested), **Untested** (specified but not run), **New** (my addition).
+
+### The ten takeaways that matter most
+
+1. **Shocks cluster and can be forecast.** After 2 or more shocks in 5 minutes, a main shock followed within the hour 27.9% of the time, against 8.5% otherwise. At matched volatility that is +15.7 pp (SE-03). Aftershocks decay as lag^−0.67 (Omori, SE-01).
+2. **Direction barely can.** US-open direction calls hit about 52%. The sign-pattern model's 55% was never reproduced. Own-price fades (σ bands, thin-volume drops, extrema phases) failed both on crypto and off it.
+3. **The wick ladder is the one candidate, and fill realism decides it.** Sharpe falls from 1.71 to 1.17 at 5 bp trade-through and to 0.63 at 20 bp. 2026 to date: +2.2%, −5.4% and −11.0% respectively.
+4. **Much ladder profit is spread capture.** On Bitstamp BTC 2012–16 it made +151 bp per fill, but sign-flipped copies made +111 bp. The edge depends on how thin the book is, so Revolut X fills have to be measured.
+5. **Crashes spread across coins.** Coins that escaped a BTC crash are +3.7 pp more likely to crash within the hour (19 of 21 coins). Broad crashes repeat (+5.9 pp within 1 h). Lower-tail co-movement runs 10–15 pp above upper-tail co-movement.
+6. **Overlays don't create edge.** Vol targeting moved mean Sharpe from 0.057 to 0.058 over 310 strategy-period pairs. Stops help only where moves persist. No regime gate passed.
+7. **Regime switching hasn't worked yet.** A jump-state routed book went from Sharpe 2.20 in training to −0.26 and −0.16 later. For now, use market states to decide whether to trade, how far away to quote, how big to trade and what limits apply.
+8. **Lead–lag is real but below cost.** Alts catch up +0.6 to +1.7 bp in the minute after a BTC jump. One bar late, the edge is about zero. Use it as a filter or quote skew, not as a taker trade.
+9. **Fees decide the design.** Revolut X charges 0 bp for maker orders and 9 bp for taker orders. So the exit's role (maker or taker) sets most of the explicit cost. That favours maker entries, maker take-profits and low-turnover trend trades.
+10. **Build the ledger first.** Twenty resting bids at 10% of equity each need 2× equity in reserved cash. Mark inventory, fill at the limit, and run one code path for replay, shadow and live.
+
+## The firm on one page
+
+&#91;embedded content: firm architecture · 7 layers, 2 feedback loops\]
+
+Each sleeve proposes a target, the gate nets and limits it, and one maker quoter works the venue. The ledger sends inventory and cash back to the gate, and fill markouts back to the state engine.
+
+## 1. Data & features
+
+You have deep bar data but no order-book or own-fill data. That gap blocks every maker-strategy verdict. Start recording venue data now, because it takes weeks to build up.
+
+### What you hold and what is missing
+
+| Data set | Coverage | Main limitation |
+| --- | --- | --- |
+| Crypto 1-min OHLCV + taker-buy volume (Binance USDT pairs) | 17–26 coins, about 6 years | Survivors only (no LUNA, FTT); no book; AURORA and CRO have stale closes (unchanged in 51% and 34% of minutes) |
+| Bitstamp BTC/USD | 2012–18 | Thin, wide-spread book; profits there are mostly spread |
+| FX, indices, commodities, bonds (Oanda CFD mids) | 25 markets, 2005–20; June 2020 onward untouched | Mid quotes and tick volume, so limit-fill results are upper bounds |
+| EURUSD, XAUUSD bid/ask | Minute bars | EURUSD loader timestamp bug still open |
+| Revolut X | API only | Candles can be midpoint observations when nothing traded; no recorded books or trades yet |
+| Funding, open interest, basis, FRED, ECB FX, gold proxy | Collectors written, not run | Historical first-availability times are unknown |
+| News, social, on-chain, L2/L3 books | Planned only | Nothing collected |
+
+### Rules your notes already settled
+
+- Store two timestamps on every value: when it was observed and when it became available. Trade at availability, never at the labelled turning point.
+- Use completed bars only. Write lookbacks in physical durations (minutes, hours), not bar counts, so moving to 1-second bars doesn't change the strategy.
+- Never fill outages with zero returns. It hides volatility until the jump.
+- Fit scalers, thresholds, detrending, SSA and PCA inside each training window only. Full-sample quantiles are leakage.
+- Universe membership must be point-in-time. Exclude stale-price coins from liquid-universe tests.
+- A candle touch is not a fill. Validate fills on trades and book data.
+
+### Feature library, by family
+
+| Family | Features | Strongest result so far |
+| --- | --- | --- |
+| Range and candle shape | High–low, high–close, close–low, body and wick share, close location, open-to-previous-close gap, range variance over close-to-close variance | Range expansion over 5–15 min is the best single shock predictor (PR-01, +5.1 pp) |
+| Trend | Rolling slope t-stat, tanh volatility-scaled momentum, efficiency ratio, MA distance and slope | Efficiency ratio > 0.2 filter in the MA56 benchmark |
+| Reversion | AR(1), variance ratio VR(q), OU half-life of a residual, uncertainty-zone η (tick data) | Half-life near 5 steps at high frequency, likely bounce (see 2.6) |
+| Volatility | RV, EWMA, GARCH(1,1)-t, HAR, rough-vol (RFSV), Parkinson / Rogers–Satchell / Yang–Zhang, short/long ratio, seasonal σ | Seasonal σ spreads events evenly across hours |
+| Jumps and tails | Bipower jump share, jump flags, shock counts, Student-t ν, record counts, shadow mean | Shock count beats last-hour volatility (SE-03, +15.7 pp) |
+| Volume and flow | Relative volume against the hour-of-week profile, volume ramp, taker-buy share, Amihud | Pre-jump volume ramp +10% net, 20 of 20 coins (J12) |
+| Cross-asset | BTC beta and residual, breadth, dispersion, peers shocked in the last 5 min, short-minus-long correlation, top-eigenvalue share | Peers shocked: +4.8 pp next-15-min shock risk (SE-09) |
+| Microstructure (needs books) | Queue imbalance, weighted mid, microprice, Cont OFI, depth, spread | Untested on your venues |
+| Calendar | Hour of week, US open window, weekend, scheduled releases | Volatility only, no direction |
+| External | Funding, OI, basis, rates, FX, gold, token unlocks | Untested |
+| Path | Signatures depth 2–3, directional-change events | Research only |
+
+### Ideas to add
+
+- **New: make venue recording your first data asset.** Record Revolut X books and trades, plus Binance and Coinbase leader books, continuously. Log local send, receive and acknowledgement times. Leader-anchored quoting, parity trades and fill calibration all depend on it.
+- **New: build a point-in-time universe that includes dead coins.** Use Binance archive delisting dates to add collapsed coins back. Without them, every crash and dip result is biased upward.
+- **New: give each feature a measured lifetime.** Score its information coefficient at delays of 0, 1, 2 and 5 bars. Drop features whose value is gone before your \~100–150 ms round trip completes.
+- **New: add a liquidation feed.** Binance and Bybit publish forced-order streams. Combined with OI changes, they separate forced selling from informed selling (strategy M4).
+- **New: normalise quote currencies before any cross-venue test.** BTC-USDT, BTC-USD and BTC-GBP are different series. A USDT repricing can masquerade as a BTC jump (EXT-02).
+- **New: automate data-quality checks.** Flag stale minutes, zero-volume bars, outliers and gaps daily, and block trading on any coin that fails them.
+
+## 2. Market dynamics
+
+Your market dynamics research says the market is easiest to read in its activity: shocks, ranges and volume bursts. It is hardest to read in its direction. That points the firm towards deciding when to provide liquidity and how much risk to carry, rather than towards directional bets.
+
+### 2.1 Time and clocks
+
+- **Three clocks run at once.** The data clock is how often you observe. The decision clock is the time from observation to fill. The risk clock is how long exposure lasts. Your state design splits them into a fast lane (every event), a risk lane (1-min bars) and a slow lane (completed hours).
+- **Time since the last shock is a strong clock.** On BTC the hourly shock hazard is 25.9% within 1 h of a shock, 11.0% at 1–6 h and 7.5–8.6% beyond (SE-07). The aftershock excess halves after about 3 min and is three-quarters gone after about 8 (N-12, from SE-01).
+- **Structure labels arrive late.** Confirmed pivots lag the true turn by a median 1 h (micro), 3 h (local) and 21–23 h (macro). A trend entry can pay before any detector names the trend.
+- **Event clocks.** A volume clock (wait until volume halves from its peak) gave calmer markets, not a directional landing (V-29: new lows −3.3 pp, but equal rises also rarer). Directional-change intrinsic time (threshold δ, overshoot) is specified but untested (S02).
+- **Weekends are quieter.** Only 14.1% of major-jump days fall on weekends, against 28.6% expected (T-09, p = 0.00088).
+
+**Ideas to add**
+
+- **New: test every candidate on two clocks.** Run it in minute time and in event time (directional-change or volume bars). Then compare post-fill markouts, not just returns. If one clock wins consistently, the strategy's natural speed is event-driven.
+- **New: treat elapsed time as a state variable.** Track minutes since the last own-coin shock, last BTC shock and last broad crash. Feed them to the risk lane as first-class inputs.
+- **New: set a latency budget.** Only trade signals whose half-life is at least twice your measured round trip. Measure it per venue and per hour, since it rises in busy periods.
+
+### 2.2 Volume
+
+- **Volume forecasts activity, not direction.** The jump bar carries 4.3× normal volume (J10). Volume ramps +10% net in the 5 min before a jump, on 20 of 20 coins (J12). A dead-quiet market whose volume picks up gives a small +0.87 pp lift in 15-min 3σ moves (SE-08).
+- **Heavy volume with little range is a precursor.** It comes before shocks (+0.7 to +0.8 pp) and trends (+0.4 to +0.5 pp). A large range per unit of volume does nothing (PR-12, the opposite of the original guess).
+- **BTC taker buying predicts lower alt returns.** The slope is about −0.009 over 15 min (14 of 19 coins) and −0.016 over 60 min (19 of 19). There is nothing at 5 min (X5).
+- **Thin-volume reversal is dead.** Recovery was 79.7% against 78.6% for the null. All 48 hold-out variants were negative. Low-volume 1% drops barely exist in BTC and ETH (BT-05).
+- **The volume-continuation sign flips with the event definition.** V-09 and P-07 disagree. JMP-04 resolves this by measuring volume before, during and after one fixed shock definition.
+- **Heavy-participation bounce is weak.** It made +8.6 to +13.9 bp at 6 h, not significant. It lost 3.9% in 2025 and 16.1% in 2026 to date. Off crypto it vanished in the hold-out.
+
+**Ideas to add**
+
+- **New: use X5 as a bid filter.** Shrink or pull alt bids after heavy BTC taker buying over 15–60 min, then score markouts (N-05).
+- **New: build an absorption detector.** High relative volume, small range and a flat close mark a level being defended. Test whether it improves where ladder bids fill, rather than whether it predicts direction.
+- **New: measure volume in seasonal units only.** Divide by the hour-of-week profile. Otherwise the US open and Asia close dominate every volume signal.
+
+### 2.3 Intrabar range (high−low, high−close, close−low)
+
+- **Range expansion is your strongest single feature.** In the top tenth of 5–15 min range expansion, a main shock follows within 15 bars 7.7% of the time against 2.3%. That is +5.1 pp matched, z 47, 6 of 6 coins. A 2σ trend is +2.8 pp more likely (PR-01).
+- **Bars travelling further than their closes signal stress.** A high range-variance to close-variance ratio adds +1.0 to +1.2 pp shock risk (PR-03). Speeding moves add +3.6 pp (PR-11).
+- **Gaps between close and next open mark a thin market.** Large gaps add +0.6 pp shock risk and +1.1 to +1.3 pp trend risk (PR-09). This is the nearest thing 1-min bars have to a spread.
+- **Wick asymmetry carries no direction.** Upper-minus-lower wick did nothing (PR-10). Wicks matter only relative to how far closes moved (PR-02).
+- **Before a jump, ranges widen.** The high−low spread grows +5.5% per 10 min, net of controls (J14).
+
+**Ideas to add**
+
+- **New: calibrate ladder depth on the empirical wick distribution.** Fit (low − previous close) / σ per coin and per hour of week. Set the bid at a chosen fill-probability quantile instead of a fixed 12σ.
+- **New: a pressure ratio.** Use (close − low) / (high − low) together with taker-buy share. Test it only as a conditioning variable on fills, since raw wick direction failed.
+- **New: one stress index.** Combine range expansion, speed-up, range-to-close ratio and gap size into one score for the risk lane. Score it out of sample against each component alone.
+
+### 2.4 Drift
+
+- **Direction is mostly noise at short horizons.** US-open direction is about 52%. The 55% sign-pattern accuracy is unreproduced.
+- **Slow trend is a benchmark, not an alpha.** Daily MA56 with inverse-vol sizing and efficiency > 0.2 made Sharpe 0.60 and CAGR 10.7% in 2024–26, with a −23.6% drawdown. Hourly 16/64 went 1.01 / −0.40 / +0.17 across train, validation and test. Daily trend lost at every lookback off crypto in 2013–20.
+- **Strength near highs paid on old BTC.** On Bitstamp 2012–16, bars near the anchor high were followed by +36 to +150 bp over 24 h (z 2.2–2.3). Higher-low bounces lost.
+- **Big hourly falls didn't extend.** After a 10% hourly fall, a further 5% drop came first 28–31 pp less often than a 5% rise (P-25). Survivorship flatters this: LUNA and FTT are absent.
+- **Level reversion, return continuation.** The same band rules made money on price levels and lost on returns.
+- **Trend-start detection failed so far.** TR0–TR2 didn't work as intended twice. The current baseline test asks whether a short-horizon slope outlier plus a volume “shake” marks a trend start.
+
+**Ideas to add**
+
+- **New: express drift through inventory, not entries.** Let a slow trend score tilt the target inventory a little. The maker quoter then leans its bids (see section 7). A missed fill costs little when the drift is slow.
+- **New: one trend-start composite.** Require range expansion, a volume ramp and rising efficiency together (N-13). Each alone is weak, and together they may be informative.
+- **New: post-crash maker bids, sized for collapse.** P-25 suggests deep crashes overshoot. Rest small bids after 10% hourly falls, with tail sizing from the shadow mean (section 5).
+
+### 2.5 Jumps
+
+- **Jump rule:** |R over h| > mean + 2 sd of |R| over the trailing 1,440 min.
+- **Shapes.** 1-min returns are not normal (0 of 20 coins). Jump sizes approach lognormal at 30 min (16 of 20). The pooled tail exponent is about 3.26.
+- **Spacing.** The median gap between jumps is about 54 min. Jump durations don't decay exponentially (J8). Major events come about 22 days apart (interval 14–32 days), with Weibull shape 0.91 (T-08).
+- **Aftershocks follow Omori's law.** After a 5+ shock the shock rate is +36 pp in the next minute, +17 pp at 4–7 min, +4 pp at 32–63 min and normal after about 2 h. Exponent p = 0.67 pooled (SE-01). Foreshocks add +9.8 pp in the last 5 min (SE-02).
+- **Bigger shocks bring more aftershocks.** A shock twice as large has about 31% more aftershocks. In 22% of sequences the first shock isn't the largest (SE-05).
+- **Direction after shocks is weak.** Up-shocks continue 0.17σ over 5 min, and nothing else holds (SE-06). Down-jumps retrace slightly more than they extend at 60 min, by +2.5 pp (J15).
+- **Precursors give risk, not direction.** Outlier counts gave only an 8% chance of a jump in the next 10 min, against the 55% hoped for (J17). High or low outliers didn't predict the jump's sign (J18).
+
+**Ideas to add**
+
+- **New: fit a multivariate Hawkes (or ETAS) model.** It formalises Omori decay, foreshocks and cross-coin excitation (SE-09) in one intensity per coin. Its output becomes the quote throttle: pull bids when intensity is high, and re-enter on its decay schedule (N-11, N-12).
+- **New: forecast jump size and sign separately.** Score size with a proper loss and sign with Brier. Never merge them into one “jump signal”.
+- **New: classify each move as jump or grind.** Use bipower jump share. Arm reversion bids after jump-like moves with replenishing depth, and stand them down in diffusive grinds (V4).
+
+### 2.6 Memory and mean reversion
+
+- **Own-price fades have failed everywhere.** All 48 hold-out variants of 2–3σ band fades were negative (best −0.47). Off crypto, 8 of 72 cells were positive and none had t > 2. Extrema phases had q-values near 0.98.
+- **Price structure behaves like a random walk.** BTC's new lows in 2024–26 stepped down as a same-volatility random walk would. Bounces at projected levels were 50/50 within noise (E1, E2).
+- **High-frequency “reversion” is probably bounce.** A Hurst of 0.159 and a half-life of about 5 steps on minute data are what bid–ask bounce and stale prints produce. Test with the uncertainty-zone η on tick data before trading it.
+- **A converging residual is not a profitable reversal.** A residual also closes when BTC falls, which pays a long nothing. Judge residual trades on the asset's own return after the fill.
+- **Some relative-value gaps do close.** The 1-hour gap to β × BTC closes for LTC, NEAR, XRP and DOGE (X3-a). A resting-order fade of the 1-day relative-value gap made +91 to +95 bp per fill, but only 2.2% of signals filled (BT-21).
+
+**Ideas to add**
+
+- **New: fade a different anchor, never the coin's own price.** Your leads already do this: BTC residual (M1), cross-quote parity (M2), stablecoin peg (M3) and forced flow (M4). Give each its own harness run.
+- **New: price-level memory as a first-passage problem.** Build a volume-at-price map from past sessions. Then test the hazard of revisiting a high-volume node against a same-volatility random-walk null.
+- **New: separate bounce from reversion explicitly.** Run every reversion signal on mid prices, on last-trade prices and one bar late. Real reversion survives all three; bounce doesn't.
+
+### 2.7 Volatility
+
+- **Volatility is the most forecastable quantity you have.** In your reading, a two-parameter rough-vol model beat HAR at 1–4 weeks. Your own bake-off (EWMA vs GARCH(1,1)-t vs HAR vs RFSV, scored by QLIKE) is queued as research item 1.
+- **Breaks are mostly volatility breaks.** All three ADIA structural-break solutions led with variance tests on |x| over before/after windows, with AUC around 0.85–0.88.
+- **Fat tails break kσ thresholds.** A k·σ cut finds 4–7× more “3σ” drops than the true tail quantile. Seasonal σ spreads events evenly: the share in the busiest 4 hours falls from 0.40–0.59 to 0.18–0.29.
+- **The dip setup prefers wild markets.** The best BTC setup made +1.35 bp in wild volatility against −0.24 in calm (BT-16, a lead only).
+- **Vol targeting evens risk but doesn't raise Sharpe.** Across 310 strategy-period pairs, Sharpe went from 0.057 to 0.058.
+
+**Ideas to add**
+
+- **New: put every distance in forecast-volatility units.** Use the QLIKE winner for ladder depth, targets, stops and grid spacing (N-07). Then one forecaster upgrade improves every sleeve at once.
+- **New: use the volatility term structure as a state.** The ratio of 5-min to 1-day forecast vol separates a burst from a new regime. A burst calls for pulling quotes briefly, a new regime for resizing.
+- **New: watch Deribit implied vol as a risk input.** You can't trade options on Revolut X. But BTC and ETH implied vol, skew and implied-minus-realised spread tell you what the options market fears. Use them for sizing only.
+
+### 2.8 Seasonality
+
+- **Seasonality moves volatility, not direction.** The US equity open (about 13:30–15:00 UTC) lifts crypto volume and volatility. Direction stays around 52%.
+- **Setup-level leads.** For the best BTC dip setup: Europe 8–13 UTC +1.11 bp, weekends +0.69 against +0.16 on weekdays (BT-16). These came from in-sample selection, so they are leads.
+- **Seasonal σ is better measurement, not edge.** It made events rarer in a consistent way but added nothing to the fade or ladder hold-outs.
+- **Your 12 h / 24 h / 3 d / 7 d pattern idea is untested.** It needs surrogate controls that keep the seasonality but shuffle direction.
+
+**Ideas to add**
+
+- **New: a session-aware ladder.** Scale bid distance and size by the hour-of-week profile of σ, spread and fill rate. Then compare markouts at an equal fill rate (research item 8).
+- **New: an event calendar.** Mark CPI, FOMC, payrolls, Deribit expiry (Fridays 08:00 UTC), CME BTC futures open and close, and perpetual funding settlements. Widen or pause quotes in a declared window around each, and test against matched non-event times (EXT-03).
+- **New: month-end and quarter-end flows.** Fund rebalancing and options expiry cluster there. Test them as volatility windows, not direction.
+
+### 2.9 Crowding and psychology
+
+- **Crowding ideas in your notes, all untested:** funding-extreme contrarian (M5), OI-conditioned drop bounce (M4, EXT-01), long/short ratio, MVRV z-score, token unlocks (EXT-05), news and social accounts (Saylor, CZ, Musk, whale trackers).
+- **Panic is measurable in your data.** Crashes spread and repeat (X4-b, X4-d). The shock clustering in 2.5 is the statistical trace of panic.
+- **Positioning can be reverse-engineered.** Regularised trend regressions explain over 40% of speculative position changes in a 23-commodity study. Follow-the-flow and fade-the-crowd need different evidence: an extreme alone doesn't force reversion.
+- **Extreme signals may deserve less size.** Your reaction function R(z) = z·exp((1−z²)/2) peaks at |z| = 1 and shrinks beyond. Compare it with tanh and clipped-linear sizing (ECO-02).
+- **Strategies can be crowded with each other.** Momentum and reversion sleeves can show low correlation and still load on the same crash risk.
+
+**Ideas to add**
+
+- **New: a liquidation-cascade detector.** Flag a ≥ 3σ 5-min drop with a sharp OI fall, liquidation prints and top-third volume. That is forced flow, which carries no information, and it is the condition the plain heavy-volume bounce lacked.
+- **New: a fear clock.** Track time since the last broad crash, breadth of coins below their 1-day low and funding turning negative. Use it as a risk-lane input, not a trigger.
+- **New: attention, not sentiment.** Mention counts and search spikes for a coin are easier to measure than sentiment. Test them as forecasts of activity and volatility first.
+- **New: watch for your own crowding.** If many dip-buyers rest bids at round numbers or at the 2-hour low, fills there are more toxic. Compare markouts at popular levels with markouts a little away from them.
+
+### 2.10 Microstructure
+
+- **Revolut X mechanics.** 0% maker, 0.09% taker, no tiers. Order types include `post_only` limits, `tpsl` and conditional orders. Limits: 1,000 new orders a day on the main account (sub-accounts exempt), 300 active orders, 10 replaces a second. REST only until FIX is arranged. Your desktop sits about 100–150 ms from the exchange.
+- **Explaining is not predicting.** Same-interval OFI reached R² 0.50 (0.75 with log queues), which is a contemporaneous fit, not a forecast. The microprice beat the weighted mid by only about 1 bp at 10-s sampling.
+- **Book imbalance on your data is unresolved.** B1–B3 slopes were unstable. The rank-based re-run (N-17) is queued.
+- **Thin books turn wicks into spread.** On Bitstamp, three-quarters of ladder profit survived a sign-flip. On mid-quote FX and index data the same ladder lost 5.5–9.9 bp per fill.
+- **Mechanism beats model.** Competition winners reverse-engineered how prices were generated. In Prosperity 4, 20.2% of 1,225 pairs passed ADF in sample but only 2.8% out of sample.
+
+**Ideas to add**
+
+- **New: profile Revolut X per pair and per hour.** Measure spread, top-of-book depth, update rate, trade rate and how long the best quote lives. This tells you where a resting bid is paid for liquidity and where it is just adverse-selected.
+- **New: a stale-quote detector.** Compare the Revolut X mid with the converted leader mid every update. Gaps that outlast your latency are the raw material for Track 2.
+- **New: measure queue position from your own orders.** Post tiny orders and log the time to fill against the traded volume at that price. That calibrates the fill curve A·e^(−kδ) that every maker model needs.
+
+## 3. Signals & targets
+
+The target you choose decides what a signal can prove. For a maker firm, the only target that pays is the return **after a fill actually happens**. Most of your strongest signals are risk and activity signals, so use them to size and throttle rather than to pick direction.
+
+### Keep three problems apart
+
+1. **Current state:** P(state now | data up to now). Use filtered estimates only, never smoothed or Viterbi labels.
+2. **Future state:** P(state at t+h | data up to now), scored against what later happened.
+3. **Decision:** the expected executable value of an action, after costs and conditional on the fill.
+
+A model can name today's volatility regime without forecasting tomorrow's. It can forecast volatility without forecasting direction.
+
+### Target types in your notes
+
+| Target | Used for | Scoring |
+| --- | --- | --- |
+| Fixed-horizon forward return | Direction tests, trend benchmarks | Ups minus downs, or signed mean return; never a one-sided share |
+| Barrier race: retrace vs extend vs neither | Post-jump behaviour (J15, JMP-04) | Shares of each outcome with day-clustered errors |
+| Event hazard: shock within h | Shock and contagion forecasts (SE-03, SE-09) | Matched difference, precision–recall, lead time |
+| Realised variance over h | Volatility forecasts | QLIKE and MSE of log RV |
+| Fill probability and markout given fill | Every maker strategy | Markouts at 1 min, 5 min, 1 h, 4 h |
+| Level revisit or first passage | Gap fill, price memory (VP-02) | Hazard against a random-walk null |
+| Full distribution (quantiles, density) | Sizing and risk (E13) | Proper scores and calibration |
+
+### Signals with the best evidence so far
+
+| Signal | What it predicts | Evidence |
+| --- | --- | --- |
+| Shock count in last 5–60 min | Main shock within 15–60 min | Supported: +15.7 pp matched (SE-03) |
+| Range expansion, speed-up | Shock and trend onset | Supported: +5.1 pp and +3.6 pp (PR-01, PR-11) |
+| Peer coins shocked in last 5 min | Own shock risk | Supported: +4.8 pp, z 33.5 (SE-09) |
+| Prior BTC minute ≤ −3σ | Pull next minute's alt bids | Part of the tested ladder baseline |
+| BTC crash or broad crash | Further crashes in 1–24 h | Supported: +3.7 to +11.0 pp (X4-b, X4-d) |
+| BTC net taker buying, 15–60 min | Lower alt returns | Supported in sign, small (X5) |
+| BTC 3σ minute | Alt catch-up | Real but below 9 bp cost (X2-c, BT-17) |
+| Alt residual z vs BTC | Residual reversion | Untested (M1) |
+| Compression then release | Breakout retest | Untested (V1) |
+
+### Pass rules you already use
+
+A row earns Supported only when it holds: the same sign in both halves, q ≤ 0.05 within its family, on assets beyond BTC/ETH/DOGE/SOL, one bar late, without AURORA and CRO, at 0 and 9 bp per side, with touch and with through fills, against the mirrored-path null. Every input must be known at t.
+
+### Combining signals
+
+- Smooth with tanh so small moves don't flip the sign, and scale by volatility.
+- Penalise redundancy and neutralise unwanted exposure, in the style of the Kakushadze–Yu weighting in *151 Trading Strategies*.
+- Trees on wide causal features with gapped time-series cross-validation won tabular competitions. Tuning on one holdout fell from 0.755 locally to 0.598 on the leaderboard.
+- Daily online updates helped a forecasting GRU (+0.008, when most tricks gave +0.001). Use them for volatility and fill models, not rule thresholds.
+
+### Ideas to add
+
+- **New: meta-labelling for the ladder.** Keep the ladder as the primary signal. Train a second classifier that predicts, at submission, whether this bid's fill will have a positive 1-hour markout. Use its probability to size or skip bids. This turns your risk features into maker edge without asking them to call direction.
+- **New: fill-conditioned forecasts as the default target (E14).** For every maker sleeve, model E\[return | filled, state\]. An unconditionally positive forecast can still lose on the fills it gets.
+- **New: predictability as a state (E22).** Track the rolling out-of-sample gain of a small model over its null. Trade more when it is high, without claiming to know why.
+- **New: conformal intervals for sizing.** Wrap volatility and markout forecasts in conformal prediction intervals. Size down when the interval is wide, which caps the damage a tiny variance estimate in a denominator can do.
+- **New: a signal decay chart for every row.** Plot edge against entry delay (0, 1, 2, 5 bars, then milliseconds once books exist). Publish it beside each result so nobody mistakes a fleeting signal for a tradable one.
+
+## 4. Trading strategies
+
+Build one strategy properly, record quotes for a second, and run three leads through one maker harness. On a 0 bp maker, 9 bp taker spot venue, the families that fit are passive liquidity provision and low-turnover trend. Most others need a short leg, derivatives or cheaper taking.
+
+### Candidates and leads
+
+| Strategy | Mechanism | Evidence | Next step |
+| --- | --- | --- | --- |
+| Wick ladder: bid at prev close × e^(−max(12σ₁d, 0.004)), maker TP at the anchor, 4 h max hold, BTC −3σ filter | Paid for immediacy in transient dislocations | Sharpe 1.71, CAGR 22.9%, DD −8.4% (20 coins, 2024–26); 1.17 at 5 bp trade-through, 0.63 at 20 bp. Before accounting fixes | Funded, marked replay; then canary live orders |
+| Leader-anchored quoting (Track 2) | Revolut X lags Binance or Coinbase | Untested | Record both venues' books now |
+| T1: slow trend (SMA16 > SMA64), pullback maker bids | Percent-sized moves make a missed 9 bp cheap | Lead; daily MA56 analogue Sharpe 0.60 | Harness, with missed-fill ledger |
+| M1: BTC-residual reversion bids on alts (z ≤ −2.5 over 1–4 h) | Removes the market move that sank own-price fades | Untested; Avellaneda–Lee mechanism | Harness on 20 coins |
+| V1: squeeze release, retest bid at the ceiling | Compression precedes expansion | Untested | Four executions side by side |
+| V2: post-shock decay range bids | Volatility decays after shocks | Untested; heavy-volume events mildly positive | Event study |
+| M2 / M3: cross-quote parity, stablecoin peg | Structural anchors on one venue | Untested; needs recorded books | Recorder first |
+| M4: forced-flow reversion (drop + OI fall + heavy volume) | Forced selling carries no information | Untested; needs OI history | Pull Binance OI |
+
+### Your recent strategy work
+
+| Strategy | Rule | Status |
+| --- | --- | --- |
+| B0 | Buy 1% under the 2-hour low, sell at fill +1% | You judge it works well; re-test through the harness against BT-06, where buying every 1% drop lost (46–47% wins vs about 55% needed) |
+| B1 | Bid 1.5σ under, sell 1σ above the fill | Same; also run the vol-unit version (N-07) |
+| Jump reversal | Bid 0.5% under the previous close after 1/2/5% drops in 1–10 min, sell +0.5%, exit at the next close after 30 min | New; overlaps V2 and the ladder, so test whether it adds to them |
+| TR0–TR2 | Slope and momentum outliers at jump starts, trend confirmations as exits | Didn't work as intended twice; baseline trend-start test first |
+| MM2 | Bid at previous low − (mean low − lowest low of 2 h), −0.5% stop | Stops hurt reversion books in your tests (BT-11, S1 crypto); compare with no stop |
+
+### Benchmarks every idea must beat
+
+- **Daily MA56**, inverse-vol sizing, efficiency > 0.2: Sharpe 0.60, CAGR 10.7%, DD −23.6%.
+- **Hourly trend 16/64**: Sharpe 1.01 / −0.40 / +0.17 across train, validation and test.
+- **Buy and hold** of the same universe, and **cash**.
+
+### Rejected as tested (keep in the register)
+
+| Idea | Deciding number |
+| --- | --- |
+| BTC-to-alt taker lag at 9 bp | Sharpe −1.88, DD −51.0% (0.89 at a hypothetical 0 bp) |
+| Lead–lag, maker entry, taker exit | Sharpe −0.60 |
+| Cross-sectional momentum | CAGR −14.6%, DD −78.4% |
+| Pairs rotation | CAGR −14.2%, DD −72.4% |
+| Daily 14-day trend pick | Sharpe 0.19, DD −63.9% |
+| σ, range and Bollinger fades | All 48 hold-out variants negative; pick 1.04 → −0.98 |
+| Thin-volume drop reversal | Pick 1.28 → −1.01; recovery 79.7% vs 78.6% null |
+| Cascading-extrema bounces and phase routing | E1, E2, E5 unsupported; routing lost to plain trend |
+| ICT sweeps and FVG entries, US-open direction | About 52% hit rate |
+| Ladder + liquidity-gap book | Sharpe 0.81, DD −26.9%, worse than ladder alone |
+| Wick ladder off crypto | All 6 cells lose, −5.5 to −9.9 bp per fill |
+
+Twenty-six older notebook rules and their optimised Sharpes (−2.35 to 3.32) stay **unvalidated** until they pass the corrected ledger.
+
+### Later, with other venues
+
+- **FX** (when a broker exists): carry, dollar carry, momentum plus carry by minimum variance, moving averages with an HP filter. Triangular arbitrage only on executable bid and ask.
+- **Equities:** 12-1 momentum, residual momentum, low volatility, industry-neutral cluster reversion. All need point-in-time data and a borrowable short.
+- **Options:** the volatility risk premium needs delta-hedged short options and tail sizing. A high-win-rate reversion strategy often resembles selling insurance, so size it that way.
+
+### Ideas to add
+
+- **New: inventory-backed two-sided quoting.** On spot you can only sell what you hold. Keep a core BTC and ETH inventory, sized by the trend sleeve. Then quote both sides around it and earn spread on the ask side too. The cost is directional exposure, which the trend sleeve already wants.
+- **New: rebalancing premium (volatility harvesting).** Hold a fixed-weight basket of liquid coins and rebalance with maker orders only. Volatile assets whose relative prices partly mean-revert pay a rebalancing premium. Test against buy-and-hold BTC, because alts that bleed against BTC destroy it.
+- **New: the Omori ladder.** Combine V2 and N-12: after a shock, keep bids off, then return in steps as the Hawkes intensity decays (1, 3, 8, 20 min). This trades the aftermath instead of the wick.
+- **New: contagion-aware bidding.** After a BTC crash, coins that haven't crashed yet are the dangerous ones (+3.7 pp within 1 h). Pull or deepen their bids for a declared window (N-03). On a venue with perpetuals, short the laggards as a separate sleeve.
+- **New: cash-and-carry when a derivatives venue exists.** Long spot plus short perpetual earns funding when it is positive. Budget for basis risk, two-venue capital and exchange risk. This is the most capacity-rich crypto carry trade.
+- **New: a weekend ladder variant.** Weekends have fewer major jumps and showed better dip-setup returns (T-09, BT-16). Test separate weekend distance and size as one predeclared variant.
+- **New: prop-firm sleeve on FTMO MT5.** Run only bounded-tail, low-turnover rules that respect the firm's daily and total loss limits (check the current rules). The ladder lost off crypto, so don't port it there.
+
+## 5. Risk dynamics
+
+Your main risk is that every resting bid fills in the same selloff and the coins keep falling. Correlation rises in crashes, crashes spread, and the worst loss in surviving-coin data understates what a collapse can do.
+
+### What your data shows about risk
+
+- **Coins move together more in crashes.** In BTC's worst 5% of hourly bars, 47–58% of coins were also in their worst 5% (ETH 67%). In the best 5%, the share was 35–47%. The gap is +10 to +15 pp hourly and +16 to +36 pp daily, robust on 19 of 21 coins (X1-b).
+- **Crashes spread and repeat.** When BTC crashes (3σ hourly), other coins crash in the same hour 31–50% of the time, against a usual 0.7–1%. Coins that escaped catch up: +3.7 pp in 1 h, +6.2 pp in 6 h. A broad crash makes another one +5.9 pp likelier within 1 h and +11.0 pp within 24 h (X4).
+- **Crypto crashes now reach FX and metals.** Their same-hour jump rate rises +5.6 to +6.7 pp, almost all in the second half of the sample (X4-e, mixed).
+- **Others' shocks warn earlier than your own volatility.** With half the coins shocked, own-shock risk rises +6.4 pp (SE-09, N-16).
+- **The ladder's failure mode is a wick that doesn't come back.** A local collapse, news, a delisting, a stale leader or many coins filling together in a market-wide selloff.
+
+### Stops, gates and overlays
+
+- **Stops help only when moves persist.** That matches Kaminski & Lo. On intraday drops that kept going, a stop cut losses in 31 of 32 cells. On crypto drop-buying, where drops reverted at random-walk rates, a stop took Sharpe from −2.3 to −5.9. A 0.45% stop improved only 12% of 1,656 matched pairs (BT-11).
+- **No regime gate passed.** The best hold-out difference had t 1.6, mostly by trading less. Every jump gate cut the Bitstamp ladder's Sharpe (4.18 ungated vs 2.11 bull-only).
+- **Book rules rarely bind.** Daily stops, drawdown brakes and kill switches never triggered in the off-crypto tests. They are disaster insurance, not alpha.
+- **An ML risk filter overfit.** Sharpe 3.30 in discovery became 0.13 out of sample.
+
+### Risk measures in your notes
+
+- VaR and CVaR, conditional drawdown-at-risk (CDaR), and an enhanced CDaR that scales exposure by drawdown depth, recovery speed and vol-of-vol.
+- Student-t tail index ν from a rolling log-moment identity, valid even where variance doesn't exist.
+- Record counts: n independent draws give about ln n + 0.577 running maxima. Too many records means trend or a changing tail.
+- The shadow mean E\[X · 1{X > K}\] beyond the current record K. In a Pareto tail it decays only polynomially, so size deep bids on it, capped at a 100% loss.
+- Break detectors: Levene and Fligner on |r| before and after, CUSUM, BOCPD, and Wasserstein distance on standardised returns.
+- A six-part risk map: statistical dispersion, factor concentration, liquidity and funding, model and estimation, governance, decision infrastructure.
+
+### Ideas to add
+
+- **New: a hazard-driven risk throttle.** Cap total resting notional as a function of the Hawkes shock intensity, the count of peers shocked and breadth. This turns your strongest findings (SE-03, SE-09, X4) into one live control, scored by downside avoided against upside forgone.
+- **New: a crash scenario library.** Replay the ladder through May 2021, the LUNA collapse (May 2022), FTX (November 2022), the USDC depeg (March 2023) and August 2024. Report the joint-fill loss in each.
+- **New: a standing joint-fill stress.** Assume every coin with a resting bid fills in one BTC selloff, then falls a further tail amount. Cap total resting notional so that loss stays inside a declared budget.
+- **New: venue and custody risk as a line item.** Keep most capital off-exchange, split across venues once you have more than one, and monitor withdrawal health. Treat a stablecoin depeg as a portfolio scenario.
+- **New: a model-risk register.** For each live model, list its assumptions, the data it needs, its refit date and the condition that switches it off.
+- **New: a correlation-concentration alarm.** When the top eigenvalue's share of the correlation matrix jumps, your 20 coins are behaving like one. Cut per-cluster caps rather than per-coin caps.
+- **New: test the drawdown governor directly.** Compare clip(1 − aD, λ\_min, 1) against a fixed budget at matched average exposure. Keep it only if it lowers tail loss without simply trading less.
+
+## 6. Portfolio management
+
+Start with frozen, transparent risk budgets and cash as an explicit allocation. Every blend you tested so far did worse than the ladder alone. A learned allocator has to beat simple budgets out of sample before it gets control.
+
+### What the tests showed
+
+- **Nominal diversification failed.** Ladder + liquidity-gap: Sharpe 0.81, DD −26.9%. A 25% trend / 75% gated-ladder blend also underperformed the plain ladder.
+- **Twenty coins with similar BTC beta are one position in a selloff.** Portfolio volatility is √(wᵀΣw), never a weighted sum of volatilities. Estimate Σ from genuine out-of-sample strategy returns on shared timestamps.
+- **Vol targeting evens risk but leaves Sharpe unchanged** (0.057 → 0.058). It also levers up after quiet spells, just before jumps, so it needs caps.
+- **Kelly (∝ μ/σ²) is a comparator only.** Estimation error makes full Kelly far too aggressive. Staking progressions such as Labouchere change when losses come, not how big they are on average.
+
+### The framework your notes converge on
+
+- **Sleeves emit target exposure per coin.** Targets are netted once, and one maker quoter works toward the net target.
+- **Sleeves differ only in urgency.** Trend can wait hours, residual reversion minutes, the ladder seconds.
+- **Adapt sizes, not rules.** Refit σ, β and thresholds monthly on a trailing 6–12 months, and never in a drawdown. Average neighbouring parameters (T1 at 12/48, 16/64 and 24/96) instead of picking the best.
+- **Shrink sleeve budgets toward equal.** Shift risk slowly toward sleeves with positive out-of-sample net markouts. A sleeve whose live results drift from its replay beyond a declared tolerance pauses itself.
+- **State sets size before strategy.** Strategy switching waits until a frozen map beats an exposure-matched control.
+- **Four holding layers can coexist:** microstructure (seconds to minutes, near-flat inventory), short-term (minutes to days), medium-term (days to weeks) and strategic (weeks to years), each with its own target and budget.
+
+The later objective, once forecasts and states are calibrated:
+
+```latex
+w_t^*=\arg\max_w\Big[w^{\top}\hat\alpha_t-\frac{\gamma}{2}\,w^{\top}\hat\Sigma_t w-C(w,w_{t-1})\Big],\qquad \hat\Sigma_t=\sum_k p_k\Sigma_k+\sum_k p_k(\mu_k-\bar\mu)(\mu_k-\bar\mu)^{\top}
+```
+
+The regime-mixture covariance adds a between-state term, so uncertainty about the state itself raises estimated risk.
+
+### Ideas to add
+
+- **New: budget by independent bets, not by coins.** Cluster coins by residual correlation (layer-1s, memecoins, exchange tokens). Cap risk per cluster and per BTC-beta unit, then split within each cluster.
+- **New: measure return on reserved capital.** The ladder reserves cash for many bids but fills few. Report return on reserved capital beside return on filled capital, and charge each sleeve for the cash it ties up. Ranking sleeves on that number is fairer than Sharpe alone.
+- **New: put idle cash to work, explicitly.** Treat reserved-but-unfilled cash as a sleeve with its own yield and risk (a money-market or treasury position off-exchange, not exchange “earn” products). Count its counterparty risk.
+- **New: internal crossing.** When one sleeve wants to sell what another wants to buy, net them before any order. That saves fees, rate-limit budget and signalling.
+- **New: allocate on deflated or probabilistic Sharpe.** Shrink each sleeve's Sharpe for the number of variants tried and for return autocorrelation before it influences budgets.
+- **New: track replay drift as a portfolio metric.** Compare each sleeve's live P&L with a replay of the same period on the frozen code every week. A widening gap is the earliest warning that fills, latency or the market changed.
+
+## 7. Inventory dynamics & mechanics
+
+On a spot venue, inventory is the strategy's position, its risk and its only way to sell. So the reservation price should lean toward the firm's netted target inventory, not toward zero. Your turbulence analogy fits: trade off speed against stability so you are never left holding inventory you don't want.
+
+### Mechanics your notes fix
+
+- **Spot constraints.** No shorting. A sell needs inventory bought earlier. Funds are committed when an order is posted, so cash is reserved at submission, not at fill.
+- **Worst-case limits.** With inventory q, outstanding buys B and sells S, check q + B ≤ L and q − S ≥ −L separately. Never assume both sides fill together. Count in-flight orders against limits.
+- **Inventory is shared.** Strategies proposing the same coin share its exposure, cash and order budget.
+- **Reservation price.** Avellaneda–Stoikov centres quotes on r = s − qγσ²(T − t), with total spread γσ²(T − t) + (2/γ)ln(1 + γ/k). Long inventory lowers both quotes. GLFT removes the horizon and adds limits. Cartea–Jaimungal adds a running inventory penalty and short-term alpha.
+- **Three separate levers.** Quote width, centre shift and size respond differently to volatility. A rise in σ can justify wider quotes, a stronger inventory penalty or smaller size, each tested separately.
+
+### A worked skew schedule (from your notes)
+
+Fixed 20-point width, ±80 cap, centre r = f − 10q/80:
+
+| Inventory | Bid | Ask | Treatment |
+| --- | --- | --- | --- |
+| −80 | f | f + 20 | Bid only |
+| −40 | f − 5 | f + 15 | Size to capacity |
+| 0 | f − 10 | f + 10 | Symmetric |
+| +40 | f − 15 | f + 5 | Size to capacity |
+| +80 | f − 20 | f | Ask only |
+
+Soft bands: quote normally below 40 units, reduce the risky side from 40 to 70, quote only toward flat from 70 to 80.
+
+### How to measure inventory economics
+
+- Mark P&L as cash plus inventory value, and also report a terminal liquidation.
+- Signed markouts s·(m at t+h − fill price) at 1 min, 5 min, 1 h and 4 h split entry quality from later drift.
+- Track time-weighted inventory, occupancy of each inventory band, worst projected inventory, forced-unwind losses and leftover inventory at the time stop.
+
+### Ideas to add
+
+- **New: a target inventory for each state.** In calm markets, allow longer holds and fuller inventory. Inside a shock cluster, shorten the maximum hold, lean asks lower and stop adding. This is your turbulence sizing written as an inventory rule.
+- **New: tranche the take-profit.** Split each ladder fill into maker exits: part at the anchor, part at the anchor + 0.5σ. Wicks often overshoot their anchor, and a single exit gives that away.
+- **New: beta-net across coins.** If the ladder fills ETH, cut BTC and other high-beta bids by the beta-weighted amount. Inventory in correlated coins is one inventory.
+- **New: price inventory time.** Charge each sleeve an internal cost per unit of inventory-hour, rising with the state's risk. Sleeves that tie up risk for little return lose budget automatically.
+- **New: decompose inventory P&L every day.** Split it into spread captured at entry, drift while held, exit cost and fees. If the drift term carries the result, you are running a directional strategy that looks like market making.
+- **New: an inventory unwind playbook.** Decide in advance how inventory leaves when a kill switch fires: maker asks re-pegged for a declared window, then taker. Test that rule in replay, because it is what you will run on your worst day.
+
+## 8. Execution & order management
+
+Fill modelling decides every maker result in your archive, so execution is where the firm's edge is won or lost. A simulated RL maker's Sharpe of 31.5 fell to 3.0 at 2 bp of costs and went negative at 4 bp.
+
+### Revolut X order mapping
+
+| Leg | Order | Explicit fee | Note |
+| --- | --- | --- | --- |
+| Entry | `post_only` limit, GTC, re-pegged by replace | 0 bp | Replaces don't count against the 1,000 new orders a day; the order ID changes on replace |
+| Take-profit | Resting `post_only` limit, or the `tpsl` take-profit leg | 0 bp if it rests | Check whether a triggered `tpsl` leg rests or takes |
+| Stop-loss | `tpsl` stop or `conditional` with `trigger_price` | Assume 9 bp + slippage | A trigger is not a guaranteed price; gaps go through it |
+| Time exit | `post_only` ask re-pegged for a declared window, then market | 0 or 9 bp | Fix the window before testing |
+
+### Cost arithmetic
+
+| Entry | Exit | Fees | Where it arises |
+| --- | --- | --- | --- |
+| Maker | Maker | 0 bp | Ladder take-profit, two-sided quoting |
+| Maker | Taker | 9 bp | Ladder time exit, stops |
+| Taker | Taker | 18 bp | Momentum or lag trades crossing both ways |
+| 3 × taker | — | 27 bp | Triangular loop |
+
+At 18 bp, a 30 bp gross move leaves 12 bp before spread and slippage. Zero maker fee is not zero cost: queue delay, missed fills, adverse selection, cancel latency and leftover inventory remain. Report each strategy's cost crossover, the total cost at which its edge reaches zero.
+
+### Fill rules and the maker harness
+
+- **Conservative fills:** a resting bid fills only on strict trade-through. When a bar touches both stop and target, the stop counts first. No take-profit credit on the entry bar. Fill at the limit, never at min(limit, open).
+- **Four comparisons per candidate:** a taker twin, a random-time maker twin matched on hour and volatility, a sign-flip null, and a ledger of what the unfilled signals would have earned.
+- **Report:** fill rate, net bp per fill, markouts, share of exits by stop and their slippage, Sharpe with cash reserved, drawdown and trade count. Costs: maker 0 bp, stop and time exits 9 bp + 2 bp spread, stress run +5 bp trade-through.
+- **Pass:** net > 0 with t > 2 and z > 2 against the null, the same sign in the hold-out, positive across most of a small grid, and at least 30 trades per split.
+
+### Order management
+
+- **State machine:** NEW, ACK, PARTIAL, FILLED, CANCEL\_PENDING, CANCELED, REJECTED, EXPIRED, UNKNOWN, then reconcile. A cancel request is not proof of cancellation.
+- **Idempotent client order IDs.** Reconcile balances and open orders at startup and on every loop.
+- **Kill switches:** stale price or book, daily loss, risk-limit breach, excess slippage, lost connectivity, unexpected position, high error rate, failed data checks.
+- **Venue budgets:** 300 active orders per account, so refreshing 280 orders at 10 replaces a second takes at least 28 s. Use one sub-account per sleeve.
+- **Same code for replay and live.** Your current paper runner runs the old fixed-1%, 24-hour ladder, not the 12σ strategy behind the headline numbers.
+- **Security first.** Your notes held a Binance API key and secret in plain text, twice. Revoke them if they were ever live. Load keys from environment variables, with withdrawals disabled and an IP whitelist.
+
+### Execution lessons from your reading
+
+- Anchor on the liquid market and quote in the illiquid one (Ready Trader Go winners).
+- Don't make markets into news: adverse selection arrives all at once (UChicago 2026 winner).
+- Don't rest orders in products you are unsure about. Late in UChicago, teams trapped resting orders with extreme prices.
+- Almgren–Chriss schedules are fragile. Near-identical impact kernels give wildly different schedules, and an optimum that exploits its own impact model is a broken simulator.
+
+### Ideas to add
+
+- **New: canary live orders early.** Place minimum-size ladder bids on a few liquid pairs as soon as the replay is fixed. Real fills calibrate the fill curve and adverse selection faster than any backtest.
+- **New: value-ranked re-pegging.** Re-peg an order only when price has moved enough to change its fill probability materially. Spend the replace budget on the orders with the most expected value first.
+- **New: implementation shortfall per sleeve.** For each signal, compare the decision-time mid with the average fill, and add the cost of missed fills. Publish it weekly next to P&L.
+- **New: move off the desktop.** Run the engine on a cloud server close to the exchange, with clock sync (chrony) and a watchdog. Measure the latency gain first, but the uptime gain alone is worth it.
+- **New: separate maker and taker exits by state.** In calm states, try maker time exits. In shock states, take immediately. Test whether that rule beats a fixed exit at equal holding time.
+- **New: a pre-trade simulator check.** Before each order, compute its worst-case effect on inventory, reserved cash and loss limits. Reject in software before the venue ever sees it.
+
+## 9. What the categories leave out
+
+Your list covers the trading stack. A firm also needs a research process that resists self-deception, infrastructure that can't invent profit, operating discipline, a credible track record and a route to capital.
+
+### Research process and validation
+
+- **Write the hypothesis before the test.** Your template covers the hypothesis, mechanism, data, event at t, outcome, null and a pass rule set in advance. Keep using it for every new idea.
+- **Log every variant, not just survivors,** in one research ledger. Adjust with deflated Sharpe, White's Reality Check or Hansen's SPA. Shrink t-stats by about √((1 − φ)/(1 + φ)) for return autocorrelation φ.
+- **Your 2024–26 data is now development data.** It has been inspected too often to be a hold-out. Fresh evidence comes from Bitstamp 2012–18 (transportability), the untouched off-crypto data from June 2020, and a forward shadow run.
+- **Sample floors:** at least 30 training trades per state cell. For standalone strategies, aim for 850+ trades over two or more independent years.
+- **Standard controls:** sign-flip, matched random entry, delays of 1, 2 and 5 bars, raised costs, and dropping the best coin and the best week. Choose parameters from flat, broad regions.
+- **Promotion path:** research → funded replay → shadow run on frozen code → minimum-size canary → small live → scaled live, with a declared gate at each step.
+
+### Infrastructure
+
+- **Layers:** data → features (available information only) → model (forecast + uncertainty) → policy (desired exposure) → portfolio (shared capital and limits) → execution → ledger. The ledger never sees the model, so a forecast can't quietly create profit.
+- **Storage:** append-only raw event journal, Parquet and DuckDB for analytics, state snapshots keyed by symbol and available-at time so any live decision can be replayed exactly.
+- **Language:** Python for research and orchestration. Move a path to C++, Rust or Numba only after a measured bottleneck.
+
+### Operations and governance
+
+- Dry run on live data → canary with hard caps → daily reconciliation → weekly fill-rate, alpha-decay and calibration review → monthly stress and attribution.
+- Stop on a data gap, ledger mismatch, broken quote, venue outage or invalid fill. Never re-optimise during a crisis.
+
+### The theory programme, put to work
+
+Your aggregation results give the firm a practical rule. Additive quantities (order flow, inventory, money) carry across horizons and sleeves exactly. Squared quantities (variance, impact) split into a collective part and an internal part. Netting sleeve inventories is therefore exact, while netting their risks is not. The collective share κ = |X|² / Σw|x|² of a basket is a ready-made dispersion feature (XAS-02). How κ changes with bar length tells you how fast a market-wide move spreads, which bears on execution horizon. Your synthetic bench showed κ rising from 0.15 at 1 s to 0.78 at 5 min, which needs real data.
+
+### Ideas to add
+
+- **New: a written risk policy, even as a one-person firm.** State the limits, who may change them and a cooling-off rule: no limit change takes effect until the next day. This protects the firm from you on a bad day.
+- **New: automated ledger tests.** Run conservation checks (quantity and cash balance on every fill, E17), crash-and-reconnect replays (SYS-06) and a nightly replay regression in CI. An accounting bug is the most expensive kind of fake alpha.
+- **New: make the live track record verifiable.** You plan to run live for a year to show the alpha, returns and drawdown. Keep exchange statements, connect a read-only API key to an independent tracker, and report monthly net returns and drawdowns in a fixed format. Keep research P&L separate from live P&L.
+- **New: an incident log and post-mortems.** Record every outage, bad fill and manual intervention with its cause and fix. Prop firms and allocators ask for exactly this.
+- **New: map your routes to capital.** Own capital first, then prop-firm capital (FTMO) for strategies that suit its loss rules. External money in the UK generally needs FCA authorisation or an authorised host. I'm not a lawyer, so take legal advice before taking anyone's money.
+- **New: use your side businesses as a research moat.** The Quant Archive, Tomorrow Library and Tomorrow Markets can publish your negative results and methods without revealing live edges. That builds credibility for raising capital later, and the income funds trading capital.
+- **New: a quarterly kill review.** Each quarter, retire the weakest sleeve or idea unless its evidence has improved. Research time is the firm's scarcest input.
+
+## Suggested order of work for the next 90 days
+
+Fix the accounting first, start recording data second, and only then test new alphas. Most of the steps below reuse work you have already specified.
+
+1. **Day 1: security.** Revoke any exposed API keys and move secrets to environment variables, with withdrawals off and an IP whitelist.
+2. **Week 1: start the quote recorder.** Record Revolut X and leader-venue books, trades and your latencies, and keep it running continuously.
+3. **Weeks 1–3: funded, marked ladder replay.** Reserve cash at submission, fill at the limit, mark inventory every bar, and include SOL. Gate: the ladder keeps a positive net Sharpe after the fixes, or it is retired honestly.
+4. **Weeks 2–6: state engine v1.** Build the modules allowed to touch orders: data health, execution and liquidity, volatility, jumps and tails, cross-asset breadth, breaks, and the seasonality clock. Run the volatility bake-off (EWMA, GARCH-t, HAR, RFSV) and wire the QLIKE winner into every distance.
+5. **Weeks 3–4: canary.** Place minimum-size ladder bids on 3–5 liquid pairs, using one sub-account. Calibrate the fill curve and markouts from real fills.
+6. **Weeks 4–6: shock-throttle test.** Join shock counts, peers shocked and time since shock to ladder fills (N-11, N-12, N-16). Gate: lower tail loss at matched exposure.
+7. **Weeks 4–8: three leads through the harness.** Run T1, M1 and V1 with the taker twin, random-time twin, sign-flip null and missed-signal ledger.
+8. **Weeks 6–8: joint-fill stress and tail sizing.** Run the crash scenario library and set per-coin and total resting caps from the shadow mean.
+9. **Weeks 8–12: shadow-run the combined book.** Net the surviving sleeves into one target per coin, run the maker quoter toward it on frozen code, and compare it with the best single sleeve.
+10. **Week 12: promotion review.** Promote only what passes every gate. Write down what was retired and why.
+
+### Open decisions
+
+- Which FX or equity broker, if any, joins Revolut X? Without one, the FX and equity families stay on paper.
+- Will you add a derivatives venue? Perpetuals unlock shorts, funding carry and contagion hedges.
+- What daily and total loss limits will the firm's own risk policy set before any capital scales up?
