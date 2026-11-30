@@ -1,5 +1,27 @@
 No tables are stored for this section in this copy. The "primary conclusions" line in the notebook is still blank.
 
+We are here looking at the features.
+high - low
+high - close
+close - low
+we also want to look at these
+HL returns
+HC returns
+CL returns
+and where the close is placed between HL
+
+| ID | Hypothesis | Test or next comparison | Reported result and scope | Assessment | Source |
+| --- | --- | --- | --- | --- | --- |
+| SPR-01 | The HL, HC, CL spreads are approximately log normal distributed |  |  | expected vague or false  |  |
+| SPR-01 | The HL, HC, CL returns are approximately log normal distributed |  |  | expected vague or false  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+
+
+
 | ID | Hypothesis | Test | Result | Status | Source |
 |---|---|---|---|---|---|
 | P-01 | Chains of close-return signs predict the next close; adding open, high and low signs helps (H1) | Pattern tables trained on one half and scored on the other, 1 to 60 minute bars | Real but tiny: under 1 bp per bar out to 15 minutes. In the pattern backtest's training table, after 10 down closes the next is up 53.3% of the time (n 882); after 10 up closes, 45.3% (n 969). | 🟡 | PREV, NB |
