@@ -8,6 +8,41 @@ Hourly momentum tilted the next 12 h return by 0.027σ per σ of past 12 h retur
 
 **Test design.** A trend identified from the whole path can describe that path. A forecast needs a trigger observable at its timestamp. Score direction, move magnitude and trend duration separately. A confirmed pivot starts a test only when confirmed.
 
+
+for this we will be looking at the features.
+volumes, open, high, low, close
+high - low, high - close, close - low
+returns
+open2open, high2high, low2low, close2close returns
+H-L, H-C, C-L returns
+linear slopes 
+linear slope of highs, lows, close
+linear slopes of H-L, H-C, C-L
+outliers
+Outlier counter.
+Ranges
+previous day's max and min.
+Current day's max and min.
+
+Moving averages
+simple moving average of a window of 20, 60, 120 minutes on open, high, low, close and H-L, H-C, C-L
+Distances 
+Distances from the current prices to the simple moving averaes
+
+| ID | Hypothesis | Test or next comparison | Reported result and scope | Assessment | Source |
+| --- | --- | --- | --- | --- | --- |
+| SPR-01 | The HL, HC, CL spreads are approximately log normal distributed |  |  | expected vague or false  |  |
+| SPR-01 | The HL, HC, CL returns are approximately log normal distributed |  |  | expected vague or false  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+| SPR-01 |  |  |  |  |  |
+
+
+
+
+
 ### Your current rows
 
 | ID | Hypothesis | Test or next comparison | Reported result and scope | Assessment | Source |
