@@ -19,7 +19,7 @@ and where the close is placed between HL
 | SPR-05 |  HL shrinking(HL Returns negative), CL growing(CL returns positive) and close ending below the middle of the range of high and low, gives above 50% chance that the next move will have negative returns on Close to close|  |  |  |  |
 | SPR-06 |  continued persistence of HL shrinking(HL Returns negative), CL growing(CL returns positive) and close ending below the middle of the range of high and low, gives above 50% chance that the next move will have negative returns on Close to close|  |  |  |  |
 | SPR-07 | Divergence, as in both HL expanding, HC, CL expanding, is likely to indicate a reversal of current trend |  |  |  |  |
-| SPR-08 | convergence, as in both HL, HC, and CL shrinking, is likely to indicate a "slingshot", such that within 30 minutes(30 timesteps) an event with an absolute return above mean + 2 standard deviations occurs |  |  |  |  |
+| SPR-08 | convergence, as in both HL, HC, and CL shrinking, is likely to indicate a "slingshot", such that within 60 minutes(60 timesteps) an event with an absolute return above mean + 2 standard deviations occurs, the likelihood should be above baseline. |  |  |  |  |
 
 
 
