@@ -13,10 +13,11 @@ and where the close is placed between HL
 | ID | Hypothesis | Test or next comparison | Reported result and scope | Assessment | Source |
 | --- | --- | --- | --- | --- | --- |
 | SPR-01 | The HL, HC, CL spreads are approximately log normal distributed |  |  | expected vague or false  |  |
-| SPR-01 | The HL, HC, CL returns are approximately log normal distributed |  |  | expected vague or false  |  |
-| SPR-01 |  |  |  |  |  |
-| SPR-01 |  |  |  |  |  |
-| SPR-01 |  |  |  |  |  |
+| SPR-02 | The HL, HC, CL returns are approximately log normal distributed |  |  | expected vague or false  |  |
+| SPR-03 |  HL growing(HL Ret positive), CL shrinking(CL ret negative) and close ending above the middle of the range of high and low, gives above 50% chance that the next move will have positive returns on Close to close|  |  |  |  |
+| SPR-04 |  continued persistence of HL growing(HL Ret positive), CL shrinking(CL ret negative) and close ending above the middle of the range of high and low, gives above 50% chance that the next two moves will have positive returns on Close to close|  |  |  |  |
+| SPR-05 |  HL shrinking(HL Returns negative), CL growing(CL returns positive) and close ending below the middle of the range of high and low, gives above 50% chance that the next move will have negative returns on Close to close|  |  |  |  |
+| SPR-05 |  continued persistence of HL shrinking(HL Returns negative), CL growing(CL returns positive) and close ending below the middle of the range of high and low, gives above 50% chance that the next move will have negative returns on Close to close|  |  |  |  |
 | SPR-01 |  |  |  |  |  |
 | SPR-01 |  |  |  |  |  |
 
