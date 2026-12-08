@@ -2,8 +2,8 @@ volume - done \
 volatility - ... \
 trend - ... \
 time - done \
-spreads - ... 
-directional - . \
+spreads - ... \
+directional - . 
 
 
 
