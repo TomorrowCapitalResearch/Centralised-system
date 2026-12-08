@@ -1,5 +1,5 @@
-volume - done
+volume - done \
 volatility - ... \
 trend - ... \
 time - ... \
-spreads - ... \
+spreads - ... 
