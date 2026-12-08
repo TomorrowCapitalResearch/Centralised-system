@@ -53,3 +53,6 @@ If we have a negative trend for 3, 5, 10 minutes, with a increase of -2%, -5%, -
 -> these are of no genuine use, but showcase a model that can predict direction reasonably well. above 52%
 
 3. MACD, RSI, when "extremely stretched" has higher chance of reversing the sign on next step.
+
+
+These all passed the proposed test, they indicate direction, but are simply mean reversion ideas
