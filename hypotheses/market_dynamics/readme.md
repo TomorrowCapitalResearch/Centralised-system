@@ -1,8 +1,11 @@
 volume - done \
 volatility - ... \
 trend - ... \
-time - ... \
+time - done \
 spreads - ... 
+directional - . \
+
+
 
 ### Volume summary
 - **Holds (strengthened by run 2):**
