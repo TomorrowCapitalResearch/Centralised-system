@@ -1,5 +1,28 @@
 # Participation, returns and volatility
 
+Core notion:
+participation scales volatility, which in turn scales absolute returns.\
+returns should be directly related to the behaviors of supply and demand over time.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [Category index](../START_HERE.md) · [Source guide](../source_index/Sources.md)
 
 **What does volume say about size or direction?** Same-bar association, forward risk, dollar volume and directional asymmetry.
