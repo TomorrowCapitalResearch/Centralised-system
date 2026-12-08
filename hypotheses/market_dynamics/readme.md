@@ -29,3 +29,23 @@ spreads - ...
 
 
 
+
+
+### directional ideas
+We are just doing this section out of spite towards the AI conclusions given from the notes I had loaded in.\
+I am trying to prove that even an idiot can predict direction with a simple model.\
+But at the same time I am under no delusion that predicting direction is of any genuine value.
+
+
+1. longer lived continuous trends, say the close price continuously is decreasing over a window of length T. The longer the window length in time, the more likely the next step is to be opposite.\
+if we have positive returns for 3, 5, 10, ... the more likely it is that the next window has negative returns, the smaller the amount of events with that length is too.\
+If we have negative returns for 3, 5, 10, ... the more likely it is that the next window has positive returns, the smaller the amount of events with that length is too. 
+
+-> these are of no genuine use, but showcase a model that can predict direction reasonably well. above 52%
+
+2. Larger lived continuous trends, say the close price increases/decreases exceptionally over a pre-determined window length T. The larger the move, the more likely the reversal is.\
+If we have a positive trend for 3, 5, 10 minutes, with a increase of 2%, 5%, 10%, the next window is more likely to have a negative return.\
+If we have a negative trend for 3, 5, 10 minutes, with a increase of -2%, -5%, -10%, the next window is more likely to have a positive return.
+
+-> these are of no genuine use, but showcase a model that can predict direction reasonably well. above 52%
+
