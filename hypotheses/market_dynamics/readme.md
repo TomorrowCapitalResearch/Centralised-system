@@ -3,7 +3,7 @@ volatility - ... \
 trend - ... \
 time - done \
 spreads - ... \
-directional - . 
+directional - done 
 
 
 
