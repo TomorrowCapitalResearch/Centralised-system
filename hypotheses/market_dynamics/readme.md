@@ -1,3 +1,4 @@
-clock/time - done \
 volume - done
-
+volatility - ... \
+trend - ... \
+time - ... \
