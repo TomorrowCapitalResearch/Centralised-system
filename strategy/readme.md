@@ -1,3 +1,24 @@
+**Summary**\
+essentially we will be doing *buy low, sell high* or different similar ideas\
+This means we will look for relative value and breaches of that.\
+
+Our process should be.
+1. Data intake
+2. Favourable regimes
+  A. Volatility state
+  B. Volume state
+  C. Spread state
+  D. Trend state
+4. Take into account chances of adverse scenarios
+5. Triggers and corrections.
+  A. Bx triggers, correct for cancellations
+  B. Lx triggers, correct for cancellations
+6. Inventory, positioning, quote sizes
+7. Order management
+
+
+
+
 
 | Configuration | SR | Total return | CAGR | DD | Trades | Win rate | Mean net bp |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -23,16 +44,6 @@ The **volatility pause** blocks new bids when the last hour’s deseasonalised r
 
 The **learned pool** uses prior closed candidate trades to update size daily. Inputs include volatility level and trend, direction, stress, volume, activity, time segment and coin. ID 1 estimates joint effects with ridge regression. ID 4 allows a zero score on any input to block a trade. The Kelly score uses estimated mean divided by variance. The model caps the multiplier at 2, each coin at 25% of portfolio value and total gross exposure at 100%. These are historical test assumptions. A 20% base lot is particularly sensitive to simultaneous fills.
 
-
-**Summary**\
-essentially we will be doing *buy low, sell high* or different similar ideas\
-This means we will look for relative value and breaches of that.\
-
-Our process should be.
-1. Favourable regimes
-2. Take into account chances of adverse scenarios
-3. Inventory, positioning, quote sizes
-4. Triggers and corrections.
 
 ### BH - baseline benchmark
 **Entry:** Buy at any time \
