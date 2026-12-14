@@ -4,11 +4,11 @@ This means we will look for relative value and breaches of that.\
 
 Our process should be.
 1. Data intake
-2. Favourable regimes
-  A. Volatility state
-  B. Volume state
-  C. Spread state
-  D. Trend state
+2. Regime detection (which regime states are we using now in the files?)
+  A. Volatility state [high/medium/low/..., likelihood of next state 5,10,15,30,60,120,...]
+  B. Volume state [high/medium/low, ...]
+  C. Spread state [high/medium/low, ..., leading to exceptional outcome]
+  D. Trend state [slope coeff, acc coeff, ...]
 4. Take into account chances of adverse scenarios
 5. Triggers and corrections.
   A. Bx triggers, correct for cancellations
