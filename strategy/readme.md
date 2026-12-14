@@ -65,6 +65,82 @@ The **volatility pause** blocks new bids when the last hour’s deseasonalised r
 
 The **learned pool** uses prior closed candidate trades to update size daily. Inputs include volatility level and trend, direction, stress, volume, activity, time segment and coin. ID 1 estimates joint effects with ridge regression. ID 4 allows a zero score on any input to block a trade. The Kelly score uses estimated mean divided by variance. The model caps the multiplier at 2, each coin at 25% of portfolio value and total gross exposure at 100%. These are historical test assumptions. A 20% base lot is particularly sensitive to simultaneous fills.
 
+### BH - baseline benchmark
+**Entry:** Buy at any time \
+**Exit:** Don't sell, just hold 
+
+### B0 - fixed thresholds
+
+**Entry:** running buy at `0.99 × L`, where L is lowest low in a window \
+**Exit:** running sell at current fill price + 1%
+
+**Inventory**\
+
+**Position sizes**\
+
+**quote sizes**\
+
+**Emergency-Exit-mechanisms**
+
+### B1 - sigma thresholds
+
+**Entry:** running buy at current price - 1% \
+**Exit:** running sell at current fill price + 1%
+
+**Inventory**\
+
+**Position sizes**\
+
+**quote sizes**\
+
+**Emergency-Exit-mechanisms**
+
+### L0 - Unprofitable
+**Entry:** running buy at current price - 1% \
+**Exit:** running sell at current fill price + 1%
+
+**Inventory**\
+
+**Position sizes**\
+
+**quote sizes**\
+
+**Emergency-Exit-mechanisms**
+
+### L1 - fixed thresholds - unprofitable
+
+**Entry:** running buy at current price - 1% \
+**Exit:** running sell at current fill price + 1%
+
+**Inventory**\
+
+**Position sizes**\
+
+**quote sizes**\
+
+**Emergency-Exit-mechanisms**
+
+### L2 - sigma thresholds
+
+**Entry:** running buy at `L × exp(−kσ)` for k = 2, 3, 4, where L is lowest low in a window \
+**Exit:** running sell at current fill Each fill targets `F × exp(σ)`
+
+
+**Inventory**\
+Joint Kelly score, 20% base lot.
+
+
+**Position sizes**\
+
+**quote sizes**\
+
+**Emergency-Exit-mechanisms**
+
+
+
+
+
+
 ## Revolut X order management
 
 Treat **800 cancellations per rolling 24 hours** as one internal limit shared by every symbol and strategy. Charge one cancellation action for every explicit cancellation or native replacement. A replacement counts once internally because it retires an order. Track new placements separately.
