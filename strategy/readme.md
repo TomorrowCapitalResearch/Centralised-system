@@ -69,6 +69,10 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 
 
 ### B0: fixed thresholds
+**Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up*\
+*this version looks into fixed thresholds*
+
+
 **Entry:** a resting buy limit at `L × (1 − 1 %)`, re-posted every minute. \
 **Exit:** a sell limit at `F × (1 + 1 %)` from the bar after the fill, plus a time stop: sell at the close 240 minutes after the fill. The chosen variant uses `F × 1.0125` (`lab.strategy("B0 tp 1.25")`).
 
@@ -78,15 +82,26 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 **Emergency exit:** **no price stop-loss.** Only the 240-minute time stop and the hard stops that flatten (section 3). Under `complete` sizing it also stops when stress = storm and vol_trend = expanding: no new bids, and open lots are sold at the close. \
 `preset("B0")`: `mode="pct"`, `pct=0.01`, `layers=(1.0,)`, `tp_k=1.0`, `time_stop=240`.
 
+**Potential improvements:** 
+- individual buy/sell heads
+- better thresholds or adaptive thresholds setup for buying and selling
+- 
 
 
 ### B1: sigma thresholds
+**Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up*\
+*this version looks into an adaptive band*
+
 **Entry:** a resting buy limit at `L × exp(−1.5 σ)`. \
 **Exit:** `F × exp(+1 σ)`, with the σ fixed at the fill. The chosen variant is `exp(+1.5 σ)` (`"B1 tp 1.5"`). Time stop 240 minutes.
 > Correction to your sheet: the bid is anchored on **L, the 120-bar low**, not on the current price.
 
 **Inventory / sizes / emergency exit:** the same as B0.
 
+**Potential improvements:** 
+- individual buy/sell heads
+- better band indicator setup for buying and selling, the indicator is a sqrt of ewma of rolling log returns
+- 
 
 
 ### L0: ladder 1/2/3σ (the original wick ladder, unprofitable)
