@@ -64,8 +64,8 @@ The **learned pool** uses prior closed candidate trades to update size daily. In
 
 ### B1 - sigma thresholds
 
-**Entry:** running buy at current price - 1% \
-**Exit:** running sell at current fill price + 1%
+**Entry:** running buy at current price - k * Sigma \
+**Exit:** running sell at current fill price + k * Sigma
 
 **Inventory**\
 
@@ -116,7 +116,18 @@ Joint Kelly score, 20% base lot.
 
 **Emergency-Exit-mechanisms**
 
+## AI
 
+### AIML1 - positive return indicator
+AI system trained only on features and detection of likelihood of next 5, 10, 20, 30 returns being positive
 
+### AIML2 - buy indicator
+AI system trained only on reward for right buy
+
+### AIML3 - negative return indicator
+AI system trained only on features and detection of likelihood of next 5, 10, 20, 30 returns being negative
+
+### AIML4 - sell indicator
+AI system trained only on reward for right sell
 
 
