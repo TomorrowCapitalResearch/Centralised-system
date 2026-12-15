@@ -178,14 +178,20 @@ Result: lost the sleeve (−19 to −24 bp net per trade). Not profitable.
 ### TR2: regression turns and breakouts (both sides) - dropped
 Turn (10-minute slope up while 30 and 60 are flat or down) or breakout (a 3-SE outlier from the 20-minute line after a flat hour), confirmed by 5-minute momentum and rising volume. Market orders. Exits: take-profit 1 σ₆₀; an opposite signal closes the trade and reverses; an outlier against the position; 60-minute time stop. Result: no edge (±1 bp gross), dropped.
 
-### SC1: Staircasing, buying, than selling, buying than selling. 
-**Idea:** *post liquidity provision, buy than sell.*
+### SC1: Staircasing
+**Idea:** *doing stairclimbing on trends*
+*We can't determine trends, we can only step on them and climb them, we have no idea about longevity, size or whatsoever* \
+*We therefore need to post limit orders just below the expected price, than post sell orders just above* \
+*We essentially just need to follow the trend as if it was a staircase to climb, one foot at a time.* \
+*lift the foot to sell, put the foot down to buy*
+
+
 **Entry:** ... \
 **Exit:** ... \
 **Sizes:** ... \
 Result: ...
 
-### SC2:
+### SC2: 
 **Idea:** *post liquidity provision, buy than sell.*
 **Entry:** ... \
 **Exit:** ... \
