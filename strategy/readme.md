@@ -85,8 +85,10 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 
 **Potential improvements:** 
 - individual buy/sell heads
-- better thresholds or adaptive thresholds setup for buying and selling
-- 
+- better thresholds or adaptive thresholds setup for buying and selling, the thresholds may adapt to periods of turbulence, up-trends, down-trends. etc.
+- additional conditionals for "good enough" or "great" opportunities.
+- genuine relative value estimator
+- exit conditions improved
 
 
 ### B1: sigma thresholds
@@ -101,12 +103,16 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 
 **Potential improvements:** 
 - individual buy/sell heads
-- better band indicator setup for buying and selling, the indicator is a sqrt of ewma of rolling log returns
-- 
+- better band indicator setup for buying and selling, the indicator is a sqrt of ewma of rolling log returns, the indicator may adapt to periods of turbulence, up-trends, down-trends. etc.
+- additional conditionals for "good enough" or "great" opportunities.
+- genuine relative value estimator
+- exit conditions improved
 
 
 ### L0: ladder 1/2/3σ - dropped
-**Idea:** *post resting bids, to match upwards with profit. The ladder was too narrow for genuine profit.*
+**Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up* \
+*this version looks into using a range of resting adaptive bands* \
+*Dropped, the resting bands were too close to the middle, and would fire on false positives*
 
 **Entry:** three resting bids at `L × exp(−kσ)` for k = 1, 2, 3, each ⅓ of `q_max` (`layer_frac=None` = equal shares). \
 **Exit:** each lot has its own take-profit at `F × exp(+σ)`. The time stop is 240 minutes.
@@ -124,7 +130,10 @@ Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, w
 
 
 ### L2: ladder 2/3/4σ (and 2/3σ) 
-**Idea:** *post resting bids, to match upwards with profit.*
+**Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up* \
+*this version looks into using a range of resting adaptive bands* \
+*this version uses a sufficiently far off range of bands, such that profit can be earned on the snapback*
+
 
 **Entry:** resting bids at `L × exp(−kσ)` for k = 2, 3, 4 (`"L2"`) or k = 2, 3 (`"L2 2/3"`), with equal shares of `q_max`. \
 **Exit:** each lot at `F × exp(+σ)`, plus a 240-minute time stop.
@@ -137,18 +146,23 @@ Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, w
 
 
 ### MM: passive market maker - dropped
-**Idea:** *post liquidity provision, buy than sell.*
+**Idea:** *Post liquidity provision around the relative value, the price will bounce around in the area* \
+*this version was in no way profitable and even after adjusting for regimes, inventory and risk, was still lossing significantly.* \
+
 Bid at the previous bar's low × exp(−σ_eff). Ask at the previous close × exp(+0.5 σ_eff), re-quoted every bar and never below the fill. σ_eff is a 30-minute seasonal σ × activity^0.5. Time stop 120 minutes. Sharpe −0.70 even at a 0 bp maker fee, so it was dropped.
 
 ### MM2: second market maker - dropped, improvement
-**Idea:** *post liquidity provision, buy than sell.*
+**Idea:** *Post liquidity provision around the relative value, the price will bounce around in the area* \
+*this version was better than the initial version, but still didn't hit the entry-exit correctly* \
+
 **Entry:** a buy limit at previous low − (mean low − lowest low of the last 120 minutes), re-posted every minute, maker fee **0 %** (an assumption). \
 **Exit:** an ask at previous close × exp(2 σ₁₂₀) (σ₁₂₀ = std of the last 120 one-minute returns), re-quoted every bar. **Stop-loss −0.5 %** from the fill (taker + slippage). No time stop. \
 **Sizes:** one position per coin, notional = state multiplier × sleeve cash. \
 Result: −4.2 bp net per trade. The stop fired on 27 % of trades at −61 bp. Without the stop: −0.09 bp. Not profitable.
 
 ### MM3: Third Market maker
-**Idea:** *post liquidity provision, buy than sell.*
+**Idea:** *Post liquidity provision around the relative value, the price will bounce around in the area* \
+*this version we will genuinely look to do the research on liquidity provision and conditions for profitability* \
 **Entry:** ... \
 **Exit:** ... \
 **Sizes:** ... \
