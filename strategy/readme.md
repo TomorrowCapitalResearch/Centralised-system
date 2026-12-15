@@ -6,6 +6,7 @@
 | L0 / L1 / L2 | 2+ | ... | ... |
 | MM | 0- | ... | ... |
 | MM2 | 0- | ... | ... |
+| MM3 | ? | ... | ... |
 | TR0 / TR1 | 0- | ... | ... |
 | TR2 | 0- | ... | ... |
 | SC1 | ? | ... | ... |
@@ -104,7 +105,9 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 - 
 
 
-### L0: ladder 1/2/3σ (the original wick ladder, unprofitable)
+### L0: ladder 1/2/3σ - dropped
+**Idea:** *post resting bids, to match upwards with profit. The ladder was too narrow for genuine profit.*
+
 **Entry:** three resting bids at `L × exp(−kσ)` for k = 1, 2, 3, each ⅓ of `q_max` (`layer_frac=None` = equal shares). \
 **Exit:** each lot has its own take-profit at `F × exp(+σ)`. The time stop is 240 minutes.
 
@@ -115,14 +118,14 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, while 2σ and 3σ won (+0.13 %, +0.32 %) and the price rose after the fills (no adverse selection).
 > Your sheet's "L0: buy current price −1 % / sell +1 %" is **not in the code**. The closest is B0 (anchored on L).
 
-
-
 ### L1: fixed-percentage ladder (not in the research)
 **Not in the code before today.** `lab.strategy("L1")` builds it: bids at `L × (1 − 1 / 2 / 3 %)` and take-profit `F × 1.01`, with otherwise the same rules as L0. It has **never been run on real data**, so the "unprofitable" label on your sheet has no result behind it here.
 
 
 
-### L2: ladder 2/3/4σ (and 2/3σ)
+### L2: ladder 2/3/4σ (and 2/3σ) 
+**Idea:** *post resting bids, to match upwards with profit.*
+
 **Entry:** resting bids at `L × exp(−kσ)` for k = 2, 3, 4 (`"L2"`) or k = 2, 3 (`"L2 2/3"`), with equal shares of `q_max`. \
 **Exit:** each lot at `F × exp(+σ)`, plus a 240-minute time stop.
 
@@ -133,31 +136,47 @@ Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, w
 
 
 
-### MM: passive market maker (old, dropped)
+### MM: passive market maker - dropped
+**Idea:** *post liquidity provision, buy than sell.*
 Bid at the previous bar's low × exp(−σ_eff). Ask at the previous close × exp(+0.5 σ_eff), re-quoted every bar and never below the fill. σ_eff is a 30-minute seasonal σ × activity^0.5. Time stop 120 minutes. Sharpe −0.70 even at a 0 bp maker fee, so it was dropped.
 
-
-
-### MM2: second market maker
+### MM2: second market maker - dropped, improvement
+**Idea:** *post liquidity provision, buy than sell.*
 **Entry:** a buy limit at previous low − (mean low − lowest low of the last 120 minutes), re-posted every minute, maker fee **0 %** (an assumption). \
 **Exit:** an ask at previous close × exp(2 σ₁₂₀) (σ₁₂₀ = std of the last 120 one-minute returns), re-quoted every bar. **Stop-loss −0.5 %** from the fill (taker + slippage). No time stop. \
 **Sizes:** one position per coin, notional = state multiplier × sleeve cash. \
 Result: −4.2 bp net per trade. The stop fired on 27 % of trades at −61 bp. Without the stop: −0.09 bp. Not profitable.
 
+### MM3: Third Market maker
+**Idea:** *post liquidity provision, buy than sell.*
+**Entry:** ... \
+**Exit:** ... \
+**Sizes:** ... \
+Result: ...
 
 
-### TR0 / TR1: jump entries (long / short)
+### TR0 / TR1: jump entries (long / short) - dropped
 **Entry:** a "jump", meaning the 5-, 10- and 20-minute slope z **and** momentum z are all ≥ 2 (≤ −2 for TR1). It buys (or sells short) at the next bar with a market order, on the first bar of the jump only. \
 **Exit:** take-profit 4 σ₄₀ from the fill; "trend confirmed" in the trade's direction closes it once the trade is 10 minutes old; 60-minute time stop. \
 **Sizes:** one position per coin, the whole sleeve (`compound=True`). Shorts need a perpetual or CFD (no funding is charged). \
 Result: lost the sleeve (−19 to −24 bp net per trade). Not profitable.
 
-
-
-### TR2: regression turns and breakouts (both sides)
+### TR2: regression turns and breakouts (both sides) - dropped
 Turn (10-minute slope up while 30 and 60 are flat or down) or breakout (a 3-SE outlier from the 20-minute line after a flat hour), confirmed by 5-minute momentum and rising volume. Market orders. Exits: take-profit 1 σ₆₀; an opposite signal closes the trade and reverses; an outlier against the position; 60-minute time stop. Result: no edge (±1 bp gross), dropped.
 
+### SC1: Staircasing, buying, than selling, buying than selling. 
+**Idea:** *post liquidity provision, buy than sell.*
+**Entry:** ... \
+**Exit:** ... \
+**Sizes:** ... \
+Result: ...
 
+### SC2:
+**Idea:** *post liquidity provision, buy than sell.*
+**Entry:** ... \
+**Exit:** ... \
+**Sizes:** ... \
+Result: ...
 
 ### JR: jump reversal
 **Entry:** the close is ≥ 1 % below the highest close of the last 10 minutes (first bar). A buy limit at that close × (1 − 0.5 %) rests for 10 minutes. Maker 0 %. \
@@ -168,6 +187,22 @@ Presets for 2 % and 5 % drops. The results were not in the files you sent.
 
 ### Convergence trades (`crossasset.gap_preset`)
 `leadlag` (BTC moved, the coin has not), `dip` (vs a basket of peers), `rv` / `rv_maker` (vs BTC + basket), `venue`, `basis`, `pair`. They enter when the gap z ≤ −z_in and exit when the gap closes (`z_out`) or at the time stop. `z_stop` exits if the gap widens, `stop_pct` is a price stop. Treat them as research: the cross-asset findings log is still empty.
+
+
+### AIML12
+**Idea:** *post liquidity provision, buy than sell.*
+**Entry:** ... \
+**Exit:** ... \
+**Sizes:** ... \
+Result: ...
+
+### AIML34
+**Idea:** *post liquidity provision, buy than sell.*
+**Entry:** ... \
+**Exit:** ... \
+**Sizes:** ... \
+Result: ...
+
 
 ---
 
