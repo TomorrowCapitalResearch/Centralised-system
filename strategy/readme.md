@@ -30,7 +30,8 @@ Written on 15 Dec 2026 from the code itself: `turbulence.py`, `trend.py`, `trend
 
 | Symbol | Meaning in the code |
 | --- | --- |
-| `L` | lowest low of the previous `lookback` = 120 completed 1-minute bars (`QuoteParams.lookback`). The MM uses the previous bar's low. |
+| `H` | Highest high of the previous `lookback` = 120 completed 1-minute bars (`QuoteParams.lookback`). |
+| `L` | lowest low of the previous `lookback` = 120 completed 1-minute bars (`QuoteParams.lookback`).  |
 | `F` | fill price |
 | `σ` (sigma60) | √(EWMA of squared 1-min log returns, 240-min half-life) × √60, from data up to the previous bar (`turbulence.quote_inputs`, `trend.sigma60`). A sigma-based take-profit uses the σ fixed at the fill. |
 | Clock | Bars are labelled by their UTC open time. Orders for bar *t* use data up to *t−1*. Daily states become available at the end of the UTC day. |
