@@ -185,14 +185,19 @@ Turn (10-minute slope up while 30 and 60 are flat or down) or breakout (a 3-SE o
 *We essentially just need to follow the trend as if it was a staircase to climb, one foot at a time.* \
 *lift the foot to sell, put the foot down to buy*
 
-
 **Entry:** ... \
 **Exit:** ... \
 **Sizes:** ... \
 Result: ...
 
 ### SC2: 
-**Idea:** *post liquidity provision, buy than sell.*
+**Idea:** *Long term stairclimbing*
+*We can't determine trends, we can only step on them and climb them, we have no idea about longevity, size or whatsoever* \
+*We therefore need to post limit orders just below the expected price, than post sell orders just above* \
+*We essentially just need to follow the trend as if it was a staircase to climb, one foot at a time.* \
+*lift the foot to sell, put the foot down to buy*\
+here we are simply running a longer horizon version of the same.
+
 **Entry:** ... \
 **Exit:** ... \
 **Sizes:** ... \
@@ -210,14 +215,14 @@ Presets for 2 % and 5 % drops. The results were not in the files you sent.
 
 
 ### AIML12
-**Idea:** *post liquidity provision, buy than sell.*
+**Idea:** *Teach one AI to detect conditions that lead to significant positive returns, another to detect significant negative returns*
 **Entry:** ... \
 **Exit:** ... \
 **Sizes:** ... \
 Result: ...
 
 ### AIML34
-**Idea:** *post liquidity provision, buy than sell.*
+**Idea:** *Teach one AI to detect "Buy", than one to detect "Sell"*
 **Entry:** ... \
 **Exit:** ... \
 **Sizes:** ... \
