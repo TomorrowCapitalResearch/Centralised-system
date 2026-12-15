@@ -1,3 +1,22 @@
+
+| Strategy | Sharpe | Max-Drawdown | Winrate |
+| --- | --- | --- | --- |
+| B0 | ... | ... | ... |
+| B1 | ... | ... | ... |
+| L0 / L1 / L2 | ... | ... | ... |
+| MM | ... | ... | ... |
+| MM2 | ... | ... | ... |
+| TR0 / TR1 | ... | ... | ... |
+| TR2 | ... | ... | ... |
+| SC1 | ... | ... | ... |
+| SC2 | ... | ... | ... |
+| JR | ... | ... | ... |
+| gap trades | ... | ... | ... |
+| AIML12 | ... | ... | ... |
+| AIML34 | ... | ... | ... |
+
+
+
 # Strategy sheet: what the code does today
 
 Written on 15 Dec 2026 from the code itself: `turbulence.py`, `trend.py`, `trendlab.py`, `crossasset.py`, `directional.py` and `continuation.py`, plus the notebooks and the run outputs in `strategies.zip`. Each rule below names the function it lives in. Where your sheet says something the code does not do, the entry says so. I have not invented anything to fill a gap.
