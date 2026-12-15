@@ -1,19 +1,19 @@
 
 | Strategy | Sharpe | Max-Drawdown | Winrate |
 | --- | --- | --- | --- |
-| B0 | ... | ... | ... |
-| B1 | ... | ... | ... |
-| L0 / L1 / L2 | ... | ... | ... |
-| MM | ... | ... | ... |
-| MM2 | ... | ... | ... |
-| TR0 / TR1 | ... | ... | ... |
-| TR2 | ... | ... | ... |
-| SC1 | ... | ... | ... |
-| SC2 | ... | ... | ... |
-| JR | ... | ... | ... |
-| gap trades | ... | ... | ... |
-| AIML12 | ... | ... | ... |
-| AIML34 | ... | ... | ... |
+| B0 | 2+ | ... | ... |
+| B1 | 2+ | ... | ... |
+| L0 / L1 / L2 | 2+ | ... | ... |
+| MM | 0- | ... | ... |
+| MM2 | 0- | ... | ... |
+| TR0 / TR1 | 0- | ... | ... |
+| TR2 | 0- | ... | ... |
+| SC1 | ? | ... | ... |
+| SC2 | ? | ... | ... |
+| JR | ? | ... | ... |
+| gap trades | ? | ... | ... |
+| AIML12 | ? | ... | ... |
+| AIML34 | ? | ... | ... |
 
 
 
@@ -66,6 +66,8 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 **Quote sizes:** market orders only. \
 **Emergency exit:** none. A learned version exists (`ScoreAllocator`, `GatedAllocator`).
 
+
+
 ### B0: fixed thresholds
 **Entry:** a resting buy limit at `L × (1 − 1 %)`, re-posted every minute. \
 **Exit:** a sell limit at `F × (1 + 1 %)` from the bar after the fill, plus a time stop: sell at the close 240 minutes after the fill. The chosen variant uses `F × 1.0125` (`lab.strategy("B0 tp 1.25")`).
@@ -76,12 +78,16 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 **Emergency exit:** **no price stop-loss.** Only the 240-minute time stop and the hard stops that flatten (section 3). Under `complete` sizing it also stops when stress = storm and vol_trend = expanding: no new bids, and open lots are sold at the close. \
 `preset("B0")`: `mode="pct"`, `pct=0.01`, `layers=(1.0,)`, `tp_k=1.0`, `time_stop=240`.
 
+
+
 ### B1: sigma thresholds
 **Entry:** a resting buy limit at `L × exp(−1.5 σ)`. \
 **Exit:** `F × exp(+1 σ)`, with the σ fixed at the fill. The chosen variant is `exp(+1.5 σ)` (`"B1 tp 1.5"`). Time stop 240 minutes.
 > Correction to your sheet: the bid is anchored on **L, the 120-bar low**, not on the current price.
 
 **Inventory / sizes / emergency exit:** the same as B0.
+
+
 
 ### L0: ladder 1/2/3σ (the original wick ladder, unprofitable)
 **Entry:** three resting bids at `L × exp(−kσ)` for k = 1, 2, 3, each ⅓ of `q_max` (`layer_frac=None` = equal shares). \
@@ -94,8 +100,12 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, while 2σ and 3σ won (+0.13 %, +0.32 %) and the price rose after the fills (no adverse selection).
 > Your sheet's "L0: buy current price −1 % / sell +1 %" is **not in the code**. The closest is B0 (anchored on L).
 
+
+
 ### L1: fixed-percentage ladder (not in the research)
 **Not in the code before today.** `lab.strategy("L1")` builds it: bids at `L × (1 − 1 / 2 / 3 %)` and take-profit `F × 1.01`, with otherwise the same rules as L0. It has **never been run on real data**, so the "unprofitable" label on your sheet has no result behind it here.
+
+
 
 ### L2: ladder 2/3/4σ (and 2/3σ)
 **Entry:** resting bids at `L × exp(−kσ)` for k = 2, 3, 4 (`"L2"`) or k = 2, 3 (`"L2 2/3"`), with equal shares of `q_max`. \
@@ -106,8 +116,12 @@ Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, w
 **Quote sizes:** one bid per layer. The pool sizes each lot when it fills; the engine does not reserve cash for working bids. \
 **Emergency exit:** as L0. The pool has no extra stop.
 
+
+
 ### MM: passive market maker (old, dropped)
 Bid at the previous bar's low × exp(−σ_eff). Ask at the previous close × exp(+0.5 σ_eff), re-quoted every bar and never below the fill. σ_eff is a 30-minute seasonal σ × activity^0.5. Time stop 120 minutes. Sharpe −0.70 even at a 0 bp maker fee, so it was dropped.
+
+
 
 ### MM2: second market maker
 **Entry:** a buy limit at previous low − (mean low − lowest low of the last 120 minutes), re-posted every minute, maker fee **0 %** (an assumption). \
@@ -115,19 +129,27 @@ Bid at the previous bar's low × exp(−σ_eff). Ask at the previous close × ex
 **Sizes:** one position per coin, notional = state multiplier × sleeve cash. \
 Result: −4.2 bp net per trade. The stop fired on 27 % of trades at −61 bp. Without the stop: −0.09 bp. Not profitable.
 
+
+
 ### TR0 / TR1: jump entries (long / short)
 **Entry:** a "jump", meaning the 5-, 10- and 20-minute slope z **and** momentum z are all ≥ 2 (≤ −2 for TR1). It buys (or sells short) at the next bar with a market order, on the first bar of the jump only. \
 **Exit:** take-profit 4 σ₄₀ from the fill; "trend confirmed" in the trade's direction closes it once the trade is 10 minutes old; 60-minute time stop. \
 **Sizes:** one position per coin, the whole sleeve (`compound=True`). Shorts need a perpetual or CFD (no funding is charged). \
 Result: lost the sleeve (−19 to −24 bp net per trade). Not profitable.
 
+
+
 ### TR2: regression turns and breakouts (both sides)
 Turn (10-minute slope up while 30 and 60 are flat or down) or breakout (a 3-SE outlier from the 20-minute line after a flat hour), confirmed by 5-minute momentum and rising volume. Market orders. Exits: take-profit 1 σ₆₀; an opposite signal closes the trade and reverses; an outlier against the position; 60-minute time stop. Result: no edge (±1 bp gross), dropped.
+
+
 
 ### JR: jump reversal
 **Entry:** the close is ≥ 1 % below the highest close of the last 10 minutes (first bar). A buy limit at that close × (1 − 0.5 %) rests for 10 minutes. Maker 0 %. \
 **Exit:** `F × 1.005`, or a market sell after 30 minutes. \
 Presets for 2 % and 5 % drops. The results were not in the files you sent.
+
+
 
 ### Convergence trades (`crossasset.gap_preset`)
 `leadlag` (BTC moved, the coin has not), `dip` (vs a basket of peers), `rv` / `rv_maker` (vs BTC + basket), `venue`, `basis`, `pair`. They enter when the gap z ≤ −z_in and exit when the gap closes (`z_out`) or at the time stop. `z_stop` exits if the gap widens, `stop_pct` is a price stop. Treat them as research: the cross-asset findings log is still empty.
@@ -180,8 +202,13 @@ Volume rules after a fill (`QuoteParams`): a fill on more than 2× the usual vol
 | fixed | 1 |
 | ewma | min(1, 3.5 % / EWMA daily σ) |
 | volatility | vol_mult: low 1.0, mid 0.75, high 0.4 |
-| complete | vol_mult × trend_mult (contracting 1, stable 1, expanding 0.6) × dir_mult (up 1, flat 0.75, down 0.25) × stress_mult (calm 1, storm 0.5), **plus the state stop** |
-| `+volume` | × volume_mult (low 1, normal 1, high 0.75) |
+| Trend Strength | trend_mult (contracting 1, stable 1, expanding 0.6) |
+| Direction | dir_mult (up 1, flat 0.75, down 0.25) |
+| Stress | stress_mult (calm 1, storm 0.5) |
+| complete | vol_mult × trend_mult × dir_mult × stress_mult, **plus the state stop** |
+| Volume | volume_mult: (low 1, normal 1, high 0.75) |
+| Spread | vol_mult: low 1.0, mid 0.75, high 0.4 |
+| complete + volume | complete × volume_mult |
 
 Finding: these multipliers cut capital-days underwater (B0: 35 → 6.6) by holding less, not by avoiding bad trades (MAE unchanged). B0 with complete sizing had a Sharpe of −0.29 in 2025+. **High vol was the best bucket for the ladder, yet vol_mult sizes it down to 0.4.**
 
