@@ -171,6 +171,11 @@ Result: −4.2 bp net per trade. The stop fired on 27 % of trades at −61 bp. W
 **Sizes:** sizes should start out with 1% of capital\
 Result: ...
 
+reference v[i,t] = a[i] + b[i]·F[t] b from a trailing window
+deviation d[i,t] = p[i,t] − v[i,t] scaled by its own trailing volatility
+state s[t] two or three states at most
+forecast E[r(i, t→t+h)] = b[i]·E[r(F) | s] − (1 − exp(−κ(s)·h))·d[i,t]
+
 
 ### TR0 / TR1: jump entries (long / short) - dropped
 **Entry:** a "jump", meaning the 5-, 10- and 20-minute slope z **and** momentum z are all ≥ 2 (≤ −2 for TR1). It buys (or sells short) at the next bar with a market order, on the first bar of the jump only. \
