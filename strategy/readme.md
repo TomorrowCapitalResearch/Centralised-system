@@ -166,9 +166,9 @@ Result: −4.2 bp net per trade. The stop fired on 27 % of trades at −61 bp. W
 ### MM3: Third Market maker
 **Idea:** *Post liquidity provision around the relative value, the price will bounce around in the area* \
 *this version we will genuinely look to do the research on liquidity provision and conditions for profitability* \
-**Entry:** ... \
-**Exit:** ... \
-**Sizes:** ... \
+**Entry:** In calm, flat or short horizon swinging periods(max range of 4%) we post buy orders at the 15 minute average low with limit orders \
+**Exit:** after getting a fill we post a limit order to the 15 minute average high with limit orders \
+**Sizes:** sizes should start out with 1% of capital\
 Result: ...
 
 
@@ -188,10 +188,11 @@ Turn (10-minute slope up while 30 and 60 are flat or down) or breakout (a 3-SE o
 *We essentially just need to follow the trend as if it was a staircase to climb, one foot at a time.* \
 *lift the foot to sell, put the foot down to buy*
 
-**Entry:** ... \
-**Exit:** ... \
-**Sizes:** ... \
+**Entry:** if the linear slope is positive and above its mean + 1 Standard deviation, we post a limit buy order for the last close with a positive return at (close_with_last_positive_return - 0.5%) \
+**Exit:** After a buy fill we post a sell limit order at fill price + 1% \
+**Sizes:** TO start we we simply will do 1% of capital. \
 Result: ...
+We already know that the exit may need to be a limit order at fill price + 0.5% and than simply a repeat of the buy for fast reactions, but for now we want to test the first one and keep the second one as a confirmation of direction of improvements for the strategy
 
 ### SC2: 
 **Idea:** *Long term stairclimbing*
@@ -201,10 +202,11 @@ Result: ...
 *lift the foot to sell, put the foot down to buy*\
 here we are simply running a longer horizon version of the same.
 
-**Entry:** ... \
-**Exit:** ... \
+**Entry:** Here we look at the linear slope of prices for 1 minute by minute and 1hour by hour. If both are positive we post a buy limit order at current close - 0.5% \
+**Exit:** WE post a limit sell order at fill price + 1% \
 **Sizes:** ... \
 Result: ...
+We already know that the exit may need to be a limit order at fill price + 0.5% and than simply a repeat of the buy for fast reactions, but for now we want to test the first one and keep the second one as a confirmation of direction of improvements for the strategy
 
 ### JR: jump reversal
 **Entry:** the close is ≥ 1 % below the highest close of the last 10 minutes (first bar). A buy limit at that close × (1 − 0.5 %) rests for 10 minutes. Maker 0 %. \
@@ -219,6 +221,8 @@ Presets for 2 % and 5 % drops. The results were not in the files you sent.
 
 ### AIML12
 **Idea:** *Teach one AI to detect conditions that lead to significant positive returns, another to detect significant negative returns*
+TO test this we essentially need to check if there are any specific features, conditionals or hypothesis that can lead to a higher than 50% chance of a positive or negative return for the period t to t+10 or t to t+20
+
 **Entry:** ... \
 **Exit:** ... \
 **Sizes:** ... \
