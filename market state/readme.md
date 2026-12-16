@@ -34,6 +34,8 @@ The Monte Carlo paths are your ensemble.
 ## volatility state 
 [link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/volatility)
 - Is volatility high/ mid/ low?
+- Which part of the volatility cycle are we in?
+- is volatility increasing or decreasing?
 
 ## Jump states 
 [link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/jumps)
@@ -43,23 +45,25 @@ The Monte Carlo paths are your ensemble.
 
 ## Market cap state 
 [link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/prices)
-current market cap(all time high)
-current time since last all time high
-current lowest low since last all time high
-current time since last lowest low since last all time high
-placement between all time high and last lowest low (0% is we are currently at lowest low, 100% is we are currently at all time high)
-did we reach a swing, at least 10% up, since last lowest low? or did we simply continue down?
-the zigzag pattern between ATH, ATL, GH, GL, LH, LL.
+- current market cap(all time high)
+- current time since last all time high
+- current lowest low since last all time high
+- current time since last lowest low since last all time high
+- placement between all time high and last lowest low (0% is we are currently at lowest low, 100% is we are currently at all time high)
+- did we reach a swing, at least 10% up, since last lowest low? or did we simply continue down?
+- the zigzag pattern between ATH, ATL, GH, GL, LH, LL.
+All time high, should swing down to a lowest low since last all time high, than back up to a global high(which is below all time high), than down to a global low(which is above lowest low since all time high, but below global high) and so on. This should help us find fixed points in the short to medium horison of maximum and minimum price levels, between which we can build some amount of stability.
+Further more if we can see that the global high isn't being revisited often enough, but the global low and all time low are being pushed further down, we can see it is bad to trade around the highs, but easier to trade around the lows.
 
 
 ## Intraday range state 
 [link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/spreads)
-are open, high, low, close all moving in the same direction?
-is the distance between High, low, close and open getting smaller or larger?
-are the distances above or below their rolling norm?
-is the low to close getting smaller and the high to close getting bigger?
-is any of the distances abnormal?
-how do the above statements look for a window 10, 20, 30 minutes?
+- are open, high, low, close all moving in the same direction?
+- is the distance between High, low, close and open getting smaller or larger?
+- are the distances above or below their rolling norm?
+- is the low to close getting smaller and the high to close getting bigger?
+- is any of the distances abnormal?
+- how do the above statements look for a window 10, 20, 30 minutes?
 
 
 ## Direction patterns
