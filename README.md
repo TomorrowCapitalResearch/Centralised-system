@@ -1,40 +1,16 @@
-
-
-
+<img width="952" height="302" alt="image" src="https://github.com/user-attachments/assets/173b439d-1de0-4900-a260-10942f203265" />
 
 # DATA
-[research]() \
-Data and features. Store exchange and receive timestamps, sequence numbers where available, units, event types, and the instrument and venue. Separate original events from reconstructed state and derived signals. Flag stale and missing sides.
 
 ## DATA INTAKE
 
 ## CLEANING
-[research]() \
-asda
 
 ## TRANSFORMS and FEATURES
-[research]() \
 
-
+# Market State/Regime Detection
 
 # STRATEGY
-[research]() \
-Strategy. Emit intended positions or orders with a decision time, strategy identifier, expected holding horizon, and reference price. Distinguish a fair value, a directional forecast, and the maximum price worth paying.
-
-## ANALYSIS
-
-### Time
-
-### Volume
-
-### spreads
-
-### Jumps
-
-### Trends
-
-### Price
-
 
 ## SIGNALs AND TARGETs
 [research]() \
@@ -45,10 +21,12 @@ Strategy. Emit intended positions or orders with a decision time, strategy ident
 # Portfolio and risk.
 Net overlapping targets, check gross and net exposure, estimate capital and liquidity usage, and size using stressed fills of live orders. Maintain limits on inventory, leverage, concentration, and drawdown. Treat stop orders as execution instructions whose realised price depends on liquidity.
 
+## inventory sizing
+
 # Order manager. 
 Handle order identifiers, rate limits, authentication and nonces, routing, partial fills, rejects, and cancels. Reconcile uncertain state before a retry so an acknowledgement timeout cannot silently duplicate an order.
 
-## inventory sizing
+
 
 ## Quote mechanics and Fills
 
