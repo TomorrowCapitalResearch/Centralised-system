@@ -128,7 +128,7 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, while 2σ and 3σ won (+0.13 %, +0.32 %) and the price rose after the fills (no adverse selection).
 > Your sheet's "L0: buy current price −1 % / sell +1 %" is **not in the code**. The closest is B0 (anchored on L).
 
-### L1: fixed-percentage ladder (not in the research)
+### L1: fixed-percentage ladder
 **Not in the code before today.** `lab.strategy("L1")` builds it: bids at `L × (1 − 1 / 2 / 3 %)` and take-profit `F × 1.01`, with otherwise the same rules as L0. It has **never been run on real data**, so the "unprofitable" label on your sheet has no result behind it here.
 
 
@@ -137,7 +137,6 @@ Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, w
 **Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up* \
 *this version looks into using a range of resting adaptive bands* \
 *this version uses a sufficiently far off range of bands, such that profit can be earned on the snapback*
-
 
 **Entry:** resting bids at `L × exp(−kσ)` for k = 2, 3, 4 (`"L2"`) or k = 2, 3 (`"L2 2/3"`), with equal shares of `q_max`. \
 **Exit:** each lot at `F × exp(+σ)`, plus a 240-minute time stop.
@@ -170,7 +169,7 @@ Result: −4.2 bp net per trade. The stop fired on 27 % of trades at −61 bp. W
 **Entry:** In calm, flat or short horizon swinging periods(max range of 4%) we post buy orders at the 15 minute average low with limit orders \
 **Exit:** after getting a fill we post a limit order to the 15 minute average high with limit orders \
 **Sizes:** sizes should start out with 1% of capital\
-Result: ...
+Result: kept, genuinely profitable, but needs adjustments on drawdown.
 
 reference v[i,t] = a[i] + b[i]·F[t] b from a trailing window
 deviation d[i,t] = p[i,t] − v[i,t] scaled by its own trailing volatility
@@ -200,7 +199,7 @@ Turn (10-minute slope up while 30 and 60 are flat or down) or breakout (a 3-SE o
 Result: ...
 We already know that the exit may need to be a limit order at fill price + 0.5% and than simply a repeat of the buy for fast reactions, but for now we want to test the first one and keep the second one as a confirmation of direction of improvements for the strategy
 
-### SC2: 
+### SC2: Long staircasing - dropped
 **Idea:** *Long term stairclimbing*
 *We can't determine trends, we can only step on them and climb them, we have no idea about longevity, size or whatsoever* \
 *We therefore need to post limit orders just below the expected price, than post sell orders just above* \
@@ -214,7 +213,7 @@ here we are simply running a longer horizon version of the same.
 Result: ...
 We already know that the exit may need to be a limit order at fill price + 0.5% and than simply a repeat of the buy for fast reactions, but for now we want to test the first one and keep the second one as a confirmation of direction of improvements for the strategy
 
-### JR: jump reversal
+### JR: jump reversal - kept
 **Entry:** the close is ≥ 1 % below the highest close of the last 10 minutes (first bar). A buy limit at that close × (1 − 0.5 %) rests for 10 minutes. Maker 0 %. \
 **Exit:** `F × 1.005`, or a market sell after 30 minutes. \
 Presets for 2 % and 5 % drops. The results were not in the files you sent.
@@ -225,7 +224,7 @@ Presets for 2 % and 5 % drops. The results were not in the files you sent.
 `leadlag` (BTC moved, the coin has not), `dip` (vs a basket of peers), `rv` / `rv_maker` (vs BTC + basket), `venue`, `basis`, `pair`. They enter when the gap z ≤ −z_in and exit when the gap closes (`z_out`) or at the time stop. `z_stop` exits if the gap widens, `stop_pct` is a price stop. Treat them as research: the cross-asset findings log is still empty.
 
 
-### AIML12
+### AIML12 - needs a lot more work, but showing promise
 **Idea:** *Teach one AI to detect conditions that lead to significant positive returns, another to detect significant negative returns*
 TO test this we essentially need to check if there are any specific features, conditionals or hypothesis that can lead to a higher than 50% chance of a positive or negative return for the period t to t+10 or t to t+20
 
@@ -234,7 +233,7 @@ TO test this we essentially need to check if there are any specific features, co
 **Sizes:** ... \
 Result: ...
 
-### AIML34
+### AIML34 - not yet tested
 **Idea:** *Teach one AI to detect "Buy", than one to detect "Sell"*
 **Entry:** ... \
 **Exit:** ... \
