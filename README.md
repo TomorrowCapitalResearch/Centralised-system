@@ -3,16 +3,17 @@
 # DATA
 Binance, Kraken, Bybit, Deribit, Revolut X(the exchange to trade on), Metatrader, dukascopy,... Pepperstone, FTMO later.
 
-## DATA INTAKE
+### DATA INTAKE
 
-## CLEANING
-Ideally, we would reduce to 0 for all, such that we can understand the adaptive windows on all.\
-But that is significantly harder, because we don't have a common 0 for all, neither do we have a common timeframe for all.
+### CLEANING
+reduce to 0 for all, to express adaptive windows\
+no common 0 for all, neither a common timeframe for all.
 
-## TRANSFORMS and FEATURES
-Ordinary OHLCV for all, where volume functions as attention, HLC works well to confirm.\
-HL, HC, CL work well for the spread and shakiness.\
-Event or dynamics need to be reduced to features over time.
+### TRANSFORMS and FEATURES
+OHLCV\
+volume functions as attention\
+HL, HC, CL for spread\
+Event or dynamics to be features\
 
 # Market State/Regime Detection
 
