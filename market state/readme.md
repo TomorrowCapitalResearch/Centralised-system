@@ -20,7 +20,7 @@ The Monte Carlo paths are your ensemble.
 - busy hours? quiet hours? weekend or etc?
 
 ## Volume state 
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/volume]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/volume)
 - is the current above, around or below the average volume?
 - is the current volume above or below expectation?
 - is the current rolling average volume above, around or below ...
@@ -32,17 +32,17 @@ The Monte Carlo paths are your ensemble.
 - Volume seismics?
 
 ## volatility state 
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/volatility]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/volatility)
 - Is volatility high/ mid/ low?
 
 ## Jump states 
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/jumps]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/jumps)
 - asda
 - asda
 - 
 
 ## Market cap state 
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/prices]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/prices)
 current market cap(all time high)
 current time since last all time high
 current lowest low since last all time high
@@ -53,7 +53,7 @@ the zigzag pattern between ATH, ATL, GH, GL, LH, LL.
 
 
 ## Intraday range state 
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/spreads]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/spreads)
 are open, high, low, close all moving in the same direction?
 is the distance between High, low, close and open getting smaller or larger?
 are the distances above or below their rolling norm?
@@ -63,7 +63,7 @@ how do the above statements look for a window 10, 20, 30 minutes?
 
 
 ## Direction patterns
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/direction]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/direction)
 continuations of "+", "+", "+", ... and certain chains of signs of returns, indicate a higher chance of a reversal.
 Say +++ has an above 50% of the next return being -(negative).
 Similarly continuations of size returns, +2%, +1%, +0.5%, has an above 50% chance of the next return being - (negative).
@@ -72,18 +72,18 @@ And likewise for the opposite, negative runs have an above 50% chance of positiv
 
 
 ## Trend State
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/trends]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/trends)
 
 ## Returns State
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/returns]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/returns)
 
 
 ## Moving Average States
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/relative_value]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/relative_value)
 
 
 ## cross-asset States
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/cross_asset]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/cross_asset)
 
 
 
