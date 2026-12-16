@@ -17,14 +17,30 @@ Event or dynamics to be features\
 
 # Market State/Regime Detection
 
+### time
+
+### volume
+
+### volatility
+
+### spreads
+
+### jumps
+
+### market cap
+
+### direction
+
+### trend
+
+
+
 # STRATEGY
 
 ## SIGNALs AND TARGETs
 
-## MARKET DYNAMICS
 
 # Portfolio and risk.
-
 
 ## inventory sizing
 
