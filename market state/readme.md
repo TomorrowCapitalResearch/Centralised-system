@@ -7,42 +7,70 @@ The Monte Carlo paths are your ensemble.
 
 
 
-Market states
-Time state
-asset longevity(how many days has the asset been public for?)
-Season (what is the month? is it in the winter, summer, spring, fall?)
-Day of month
-Day of week
-Hour of day
-US open hour?
-quiet hours? weekend or etc?
-Volume state
-the current rolling average volume
-is the current rolling average moving upwards over time or downwards over time?
-is the current dollar volume moving up or down?
-is the current tick volume above or below expectation?
-does the current period of volume match one of the volume profiles?
-volume in the top Q or bottom Q, is the abs return matching expectation?
-is this volume tick an outlier?
+# Market states
+
+## Time state 
+- asset longevity(how many days has the asset been public for?) 
+- Season (what is the month? is it in the winter, summer, spring, fall?)
+- Day of month
+- Day of week
+- Hour of day
+- US open hour?
+- busy hours? quiet hours? weekend or etc?
+
+## Volume state
+- is the current above, around or below the average volume?
+- is the current volume above or below expectation?
+- is the current rolling average volume above, around or below ...
+- is the current rolling average moving upwards over time or downwards over time?
+- is the current dollar volume moving up or down?
+- does the current period of volume match one of the volume profiles?
+- volume in the top Q or bottom Q, is the abs return matching expectation?
+- is this volume tick an outlier?
+
+
 Volume seismics
-dunno yet
-Market cap state
+
+## volatility state
+- Is volatility high/ mid/ low?
+
+## Jump states
+
+
+## Market cap state
 current market cap(all time high)
 current time since last all time high
 current lowest low since last all time high
 current time since last lowest low since last all time high
+placement between all time high and last lowest low (0% is we are currently at lowest low, 100% is we are currently at all time high)
+
+
+
 did we reach a swing, at least 10% up, since last lowest low? or did we simply continue down?
-How many % were the last market cap above its last market cap?
 the zigzag pattern between ATH, ATL, GH, GL, LH, LL.
-Intraday range state
+
+
+## Intraday range state
 are open, high, low, close all moving in the same direction?
 is the distance between High, low, close and open getting smaller or larger?
 are the distances above or below their rolling norm?
 is the low to close getting smaller and the high to close getting bigger?
 is any of the distances abnormal?
 how do the above statements look for a window 10, 20, 30 minutes?
-Sign patterns?
-up, up, up, ... minute by minute 5 mins by 5 mins? ...
+
+
+## Direction patterns.
+continuations of "+", "+", "+", ... and certain chains of signs of returns, indicate a higher chance of a reversal.
+Say +++ has an above 50% of the next return being -(negative).
+
+Similarly continuations of size returns, +2%, +1%, +0.5%, has an above 50% chance of the next return being - (negative).
+
+cumulative Returns on a period of 10, 20, 30 minutes, say cumulative returns in the ranges X>5%, X>10% and X>15%, have an above 50% chance of the next return being -(negative).
+
+And likewise for the opposite, negative runs have an above 50% chance of positive returns.
+
+
+## Trend State
 
 returns?
 volatility?
