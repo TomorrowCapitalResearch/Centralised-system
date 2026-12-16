@@ -10,7 +10,7 @@ The Monte Carlo paths are your ensemble.
 # Market states
 
 ## Time state 
-(link)[https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/time]
+[link](https://github.com/TomorrowCapitalResearch/Centralised-system/tree/main/hypotheses/market_dynamics/time)
 - asset longevity(how many days has the asset been public for?) 
 - Season (what is the month? is it in the winter, summer, spring, fall?)
 - Day of month
