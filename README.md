@@ -41,6 +41,25 @@ Event or dynamics to be features\
 # STRATEGY
 
 ## SIGNALs AND TARGETs
+B0 - liquidity provision(mean reversion)
+
+B1 - liquidity provision(mean reversion)
+
+L1 - liquidity provision
+
+L2 - liquidity provision
+
+SC3 - Trend following
+
+JR1 - Jump trading
+
+
+
+We now need 
+1. more Trend Following strategy
+1. more mean reversion strategy
+2. Stat arb strategies
+1. Market making strategy
 
 
 # Portfolio and risk.
