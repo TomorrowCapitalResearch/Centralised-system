@@ -39,10 +39,11 @@ Distances from the current prices to the simple moving averaes
 | TR-LI-04 | Is there a combined state, $ volume, % size and longevity, that can be used to understand trend profiles and how much longer they last? |  |  |  |  |
 | TR-LI-05 | Is there an average "distance from moving average" profile over the period of the trend, such that we could say "trend is 1standard deviation from its moving average, it will likely go to 1.5std and than back towards 0"|  |  |  |  |
 | TR-IN-01 | If the initial spreads are growing, say high is getting higher, close is getting closer to the high. Say for the first 5 minutes, is there an above 52% chance of a trend for the next 10 minutes? |  |  |  |  |
-| TR-LI-05 | If there is a mismatch, say low|  |  |  |  |
-| TR-LI-05 | Is there an average "distance from moving average" profile over the period of the trend, such that we could say "trend is 1standard deviation from its moving average, it will likely go to 1.5std and than back towards 0"|  |  |  |  |
-| TR-LI-05 | Is there an average "distance from moving average" profile over the period of the trend, such that we could say "trend is 1standard deviation from its moving average, it will likely go to 1.5std and than back towards 0"|  |  |  |  |
-
+| TR-IN-02 | If there is a mismatch, say low is getting lower and high is getting higher, does this mean there is a higher than 50% chance that the trend will flatten stop or revert within the next 10 steps? |  |  |  |  |
+| TR-IN-03 | Running a rolling linear regression on a 5, 10, 20 window length, if the slope is above a certain threshold say +0.05, than we have a trend.  |  |  |  |  |
+| TR-IN-04 | Running a rolling linear regression on a 5, 10, 20 window length, if the slope is above a certain threshold say +0.05, than we have a trend. If we suddenly have outliers on the downward size, that indicates an end to the trend |  |  |  |  |
+| TR-IN-05 | Running a rolling linear regression on a 5, 10, 20 window length, if the slope is around the center(flat) say between 0.02 and -0.02, than we have a "flat" period  |  |  |  |  |
+| TR-IN-06 | Running a rolling linear regression on a 5, 10, 20 window length, with a "flat" slope. When an upwards outlier occurs(or a few of them after each other), that signals an upwards trend? |  |  |  |  |
 
 
 
