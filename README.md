@@ -55,7 +55,7 @@ JR1 - Jump trading
 
 
 
-We now need 
+We now need \
 1 more Trend Following strategy \
 1 more mean reversion strategy \
 2 Stat arb strategies \
