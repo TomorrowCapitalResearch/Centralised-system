@@ -1,7 +1,9 @@
 <img width="952" height="302" alt="image" src="https://github.com/user-attachments/assets/173b439d-1de0-4900-a260-10942f203265" />
 
 # DATA
-Binance, Kraken, Bybit, Deribit, Revolut X(the exchange to trade on), Metatrader, dukascopy,... Pepperstone, FTMO later.
+-Binance, Kraken, Bybit, Deribit, Revolut X(the exchange to trade on), Metatrader, dukascopy,... Pepperstone, FTMO later.
+-oanda, api, spread only, server 
+
 
 ### DATA INTAKE
 
