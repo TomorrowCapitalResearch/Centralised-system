@@ -31,13 +31,17 @@ Distances from the current prices to the simple moving averaes
 
 | ID | Hypothesis | Test or next comparison | Reported result and scope | Assessment | Source |
 | --- | --- | --- | --- | --- | --- |
-| SPR-01 | The HL, HC, CL spreads are approximately log normal distributed |  |  | expected vague or false  |  |
-| SPR-01 | The HL, HC, CL returns are approximately log normal distributed |  |  | expected vague or false  |  |
-| SPR-01 |  |  |  |  |  |
-| SPR-01 |  |  |  |  |  |
-| SPR-01 |  |  |  |  |  |
-| SPR-01 |  |  |  |  |  |
-| SPR-01 |  |  |  |  |  |
+| TR-RA-01 | the range between the highest high and lowest low of the day before has an above 55% chance of being the range for the current day. |  |  | expected vague or false  |  |
+| TR-RA-02 | If the price today breaks above or below the range highest high and lowest low of the day before, there is an above 55% chance that the range of the current day continues further down or above |  |  | expected vague or false  |  |
+| TR-LI-01 | Is there a possible trend longevity in minutes, like is there a distribution for which we could possibly understand how long trends last in minutes |  |  |  |  |
+| TR-LI-02 | Is there a possible trend size in % distribution, such that we can understand how large trends usually are. |  |  |  |  |
+| TR-LI-03 | Is there a possible trend volume size in $ volume distribution, such that we can understand how much a trend trades? |  |  |  |  |
+| TR-LI-04 | Is there a combined state, $ volume, % size and longevity, that can be used to understand trend profiles and how much longer they last? |  |  |  |  |
+| TR-LI-05 | Is there an average "distance from moving average" profile over the period of the trend, such that we could say "trend is 1standard deviation from its moving average, it will likely go to 1.5std and than back towards 0"|  |  |  |  |
+| TR-IN-01 | If the initial spreads are growing, say high is getting higher, close is getting closer to the high. Say for the first 5 minutes, is there an above 52% chance of a trend for the next 10 minutes? |  |  |  |  |
+| TR-LI-05 | If there is a mismatch, say low|  |  |  |  |
+| TR-LI-05 | Is there an average "distance from moving average" profile over the period of the trend, such that we could say "trend is 1standard deviation from its moving average, it will likely go to 1.5std and than back towards 0"|  |  |  |  |
+| TR-LI-05 | Is there an average "distance from moving average" profile over the period of the trend, such that we could say "trend is 1standard deviation from its moving average, it will likely go to 1.5std and than back towards 0"|  |  |  |  |
 
 
 
