@@ -1,12 +1,12 @@
 
 | Strategy | Sharpe | Max-Drawdown | Winrate |
 | --- | --- | --- | --- |
-| B0 | 2+ | ... | ... |
-| B1 | 2+ | ... | ... |
+| B0* | 2+ | ... | ... |
+| B1* | 2+ | ... | ... |
 | L0 | 0 | ... | ... |
-| L1 | 2+ | ... | ... |
-| L2: 2/3 | 2+ | ... | ... |
-| L2: 2/3/4 | 2+ | ... | ... |
+| L1* | 2+ | ... | ... |
+| L2: 2/3* | 2+ | ... | ... |
+| L2: 2/3/4* | 2+ | ... | ... |
 | MM | 0- | ... | ... |
 | MM2 | 0- | ... | ... |
 | MM3 | 0.5? | ... | ... |
@@ -71,12 +71,11 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 **Quote sizes:** market orders only. \
 **Emergency exit:** none. A learned version exists (`ScoreAllocator`, `GatedAllocator`).
 
-
+# Liquidity provisions
 
 ### B0: fixed thresholds
 **Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up*\
 *this version looks into fixed thresholds*
-
 
 **Entry:** a resting buy limit at `L × (1 − 1 %)`, re-posted every minute. \
 **Exit:** a sell limit at `F × (1 + 1 %)` from the bar after the fill, plus a time stop: sell at the close 240 minutes after the fill. The chosen variant uses `F × 1.0125` (`lab.strategy("B0 tp 1.25")`).
@@ -94,7 +93,6 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 - genuine relative value estimator
 - exit conditions improved
 
-
 ### B1: sigma thresholds
 **Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up*\
 *this version looks into an adaptive band*
@@ -111,7 +109,6 @@ Every strategy is **long-only spot** unless it says short. Each passive strategy
 - additional conditionals for "good enough" or "great" opportunities.
 - genuine relative value estimator
 - exit conditions improved
-
 
 ### L0: ladder 1/2/3σ - dropped
 **Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up* \
@@ -131,8 +128,6 @@ Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, w
 ### L1: fixed-percentage ladder
 **Not in the code before today.** `lab.strategy("L1")` builds it: bids at `L × (1 − 1 / 2 / 3 %)` and take-profit `F × 1.01`, with otherwise the same rules as L0. It has **never been run on real data**, so the "unprofitable" label on your sheet has no result behind it here.
 
-
-
 ### L2: ladder 2/3/4σ (and 2/3σ) 
 **Idea:** *buy when the price drops significantly down from the relative value, the price will bounce back up* \
 *this version looks into using a range of resting adaptive bands* \
@@ -146,7 +141,7 @@ Result: Sharpe −0.43 to −0.60 fixed. The 1σ layer lost −0.09 % per lot, w
 **Quote sizes:** one bid per layer. The pool sizes each lot when it fills; the engine does not reserve cash for working bids. \
 **Emergency exit:** as L0. The pool has no extra stop.
 
-
+# Market making
 
 ### MM: passive market maker - dropped
 **Idea:** *Post liquidity provision around the relative value, the price will bounce around in the area* \
@@ -176,6 +171,7 @@ deviation d[i,t] = p[i,t] − v[i,t] scaled by its own trailing volatility
 state s[t] two or three states at most
 forecast E[r(i, t→t+h)] = b[i]·E[r(F) | s] − (1 − exp(−κ(s)·h))·d[i,t]
 
+# Trend following
 
 ### TR0 / TR1: jump entries (long / short) - dropped
 **Entry:** a "jump", meaning the 5-, 10- and 20-minute slope z **and** momentum z are all ≥ 2 (≤ −2 for TR1). It buys (or sells short) at the next bar with a market order, on the first bar of the jump only. \
